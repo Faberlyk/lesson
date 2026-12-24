@@ -17,12 +17,12 @@ const LEV=['Все уровни','Начинающим','Попроще','Сре
 const cuts=n=>{const per=n>150?8:4,r=[];for(let a=0;a<n;a+=per)r.push([a,Math.min(n,a+per)-1]);return r},learned=id=>(store('pianoDone')||{})[id]||[],learn1=(id,a,b)=>{const d=store('pianoDone')||{},k=a+'-'+b;d[id]=d[id]||[];if(!d[id].includes(k))d[id].push(k);store('pianoDone',d)},bt=(a,b)=>a===b?a+1:`${a+1}–${b+1}`;
 let goSec=0;
 /* обложки популярных пьес; остальным на главном экране достаётся одна из них */
-const COV={'easy-pierpont-jingle':'jingle','easy-tchaikovsky-swan':'swan','easy-dvorak-largo':'largo','tchaikovsky-french-song':'french','tchaikovsky-sick-doll':'doll','bach-musette-d':'musette','schumann-soldiers-march':'march','lmozart-bourlesque':'burlesque','easy-ode-joy':'ode','easy-grieg-king':'king','easy-shchedryk':'shchedryk','petzold-minuet-g':'minuet','beethoven-moonlight-1':'moonlight','beethoven-elise':'elise','bach-prelude-c':'prelude','satie-gymnopedie-1':'gymnopedie','mozart-turca':'turca','debussy-clair':'clair','chopin-009-2':'nocturne','joplin-entertainer':'entertainer'};
+const COV={'easy-pierpont-jingle':'jingle','easy-tchaikovsky-swan':'swan','easy-dvorak-largo':'largo','tchaikovsky-french-song':'french','tchaikovsky-sick-doll':'doll','bach-musette-d':'musette','schumann-soldiers-march':'march','lmozart-bourlesque':'burlesque','aaron-splashes':'splash','easy-ode-joy':'ode','easy-grieg-king':'king','easy-shchedryk':'shchedryk','petzold-minuet-g':'minuet','beethoven-moonlight-1':'moonlight','beethoven-elise':'elise','bach-prelude-c':'prelude','satie-gymnopedie-1':'gymnopedie','mozart-turca':'turca','debussy-clair':'clair','chopin-009-2':'nocturne','joplin-entertainer':'entertainer'};
 /* «Сейчас в тренде» на главном экране: подборка вручную, порядок важен: сначала самое простое, выученное уходит в конец. Только музыка, на которую закончились права */
 const TREND=[['easy-pierpont-jingle','Новогодний хит'],['easy-tchaikovsky-swan','Из «Чёрного лебедя»'],['easy-dvorak-largo','Дворжак, медленно'],['easy-ode-joy','Бетховен'],['tchaikovsky-french-song','Чайковский, грустная и красивая'],['tchaikovsky-sick-doll','Чайковский, медленно'],['bach-musette-d','Бах, бодро'],['schumann-soldiers-march','Шуман, чёткий марш'],['lmozart-bourlesque','Леопольд Моцарт, весело'],['easy-grieg-king','Из «Пер Гюнта»'],['easy-shchedryk','Рождественский хит'],['easy-debussy-clair','Из «Сумерек», легко'],['easy-joplin-entertainer','Из «Аферы», легко']];
-/* отдельный урок на своей странице, на главном стоит всегда */
-const SPLASH={id:'splash',t:'Брызги прибоя',c:'М. Аарон',href:'../splashes/'};
-const EASY={splash:'splash','easy-debussy-clair':'clair','easy-joplin-entertainer':'entertainer'};
+/* эта пьеса стоит на главном всегда, на первой маленькой плитке */
+const PIN='aaron-splashes';
+const EASY={'easy-debussy-clair':'clair','easy-joplin-entertainer':'entertainer'};
 const cover=id=>{const v=Object.values(COV);return`url(covers/${COV[id]||EASY[id]||v[[...id].reduce((a,c)=>a+c.charCodeAt(0),0)%v.length]}.webp)`};
 /* крупно только имя пьесы, опус и часть уходят в подпись */
 const cutName=t=>{const m=/^([^,(]+?)\s*(?:,\s*|(?=\())(.*)$/.exec(t);return m&&!/«[^»]*$/.test(m[1])?[m[1],m[2]]:[t,'']};
@@ -32,16 +32,16 @@ function home(){const x=store('pianoLast'),last=LIB.find(p=>p.id===x?.id)||mine.
  const all=TREND.map(t=>card(...t)).filter(Boolean),[top,...more]=[...all.filter(c=>!c.full),...all.filter(c=>c.full)];if(!top)return;
  $('cov').style.backgroundImage=cover(top.p.id);$('ht').textContent=cutName(top.p.t)[0];$('hs').textContent=top.sub;const same=last&&last.id===top.p.id;$('hgo').textContent=top.full?'Повторить':same?'Продолжить':'Выучить';$('hgo').onclick=()=>{location.hash=top.p.id};
  {const size=()=>fit($('ht'),x=>$('ht').style.fontSize=x+'px',innerHeight<520?30:40,16);size();document.fonts?.ready.then(size)}
- $('tr').replaceChildren(tile(SPLASH,SPLASH.c),...more.slice(0,1).map(({p,sub})=>tile(p,sub)));
+ {const pin=card(PIN,'М. Аарон');$('tr').replaceChildren(...[...(pin?[pin]:[]),...more].slice(0,2).map(({p,sub})=>tile(p,sub)))}
  const lv=store('pianoLevel'),kb=store('pianoBass')||0,left=lv!=='new'&&kb<total&&(kb>0||lv==='done'&&!last),k=left?kb:store('pianoNotes')||0,note=left||lv==='new'&&k<total;$('con').hidden=!note&&(!last||same);if($('con').hidden)return;
  if(note){const[t,n]=where(k);$('ct').textContent=left?'Ноты левой руки':'Учим ноты';$('cs').textContent=`Шаг ${n} из 4: ${t.toLowerCase()}`;$('cgo').onclick=()=>{location.hash=left?'bass':'notes'}}
  else{const c=cuts(x.n||last.b||4),ok=learned(last.id),now=c.findIndex(([a,b])=>!ok.includes(a+'-'+b));$('ct').textContent=cutName(last.t)[0];$('cs').textContent=now<0?'Пьеса выучена':'Такты '+bt(...c[now]);$('cgo').onclick=()=>{goSec=now+1;location.hash=last.id}}}
-const tile=(p,sub)=>{const li=el('li'),b=el('button');{const t=cutName(p.t)[0];/* длинное слово не должно вылезать за плитку */b.append(el('b',/\S{11}/.test(t)?'lw':'',t),el('span','',sub))}b.style.backgroundImage='linear-gradient(#0000 30%,#0d0d0ebf 66%,#0d0d0ee8),'+cover(p.id);b.onclick=()=>{if(p.href)location.href=p.href;else location.hash=p.id};li.append(b);return li};
+const tile=(p,sub)=>{const li=el('li'),b=el('button');{const t=cutName(p.t)[0];/* длинное слово не должно вылезать за плитку */b.append(el('b',/\S{11}/.test(t)?'lw':'',t),el('span','',sub))}b.style.backgroundImage='linear-gradient(#0000 30%,#0d0d0ebf 66%,#0d0d0ee8),'+cover(p.id);b.onclick=()=>{location.hash=p.id};li.append(b);return li};
 function tiles(){$('tiles').replaceChildren(...Object.keys(COV).map(id=>LIB.find(p=>p.id===id)).filter(Boolean).map(p=>{const n=learned(p.id).length,c=cuts(p.b).length;return tile(p,p.c+(n?`, выучено ${Math.min(n,c)} из ${c}`:''))}))}
 function list(){const any=$('q').value.trim(),free=!any&&!lev&&!comp;let l=found();const total=l.length;$('tiles').hidden=!free;if(free){l=l.filter(p=>!COV[p.id]);tiles()}if(!any)l.sort((a,b)=>(b.top||0)-(a.top||0)||a.l-b.l);
  const card=(t,sub,on,full)=>{const li=el('li',full?'full':''),b=el(typeof on==='string'?'a':'button','go');b.append(icon(full?'ok':'pl'),el('b','',t),el('span','',sub));if(typeof on==='string')b.href=on;else b.onclick=on;li.append(b);return li};
  const items=l.map(p=>{const n=learned(p.id).length,c=cuts(p.b).length;return card(p.t,p.c+' • '+LEV[p.l].toLowerCase()+' • '+min(p.d)+(p.f?' • пальцы из издания':'')+(n?` • выучено ${Math.min(n,c)} из ${c}`:''),()=>{location.hash=p.id},n>=c)});
- if(free){items.splice(3,0,card('Брызги прибоя','М. Аарон • отдельный урок','../splashes/'));
+ if(free){
   mine.slice().reverse().forEach(m=>{const li=card(m.t,'Мои ноты',()=>{location.hash=m.id}),d=el('button','del','Удалить');d.onclick=()=>{mine=mine.filter(x=>x!==m);store('pianoMine',mine);try{localStorage.removeItem(m.id)}catch(e){}list()};li.append(d);items.unshift(li)})}
  $('list').replaceChildren(...items);const tx=parseText(any);$('playtext').hidden=!tx;
  $('cnt').hidden=free;$('cnt').textContent=total?'Пьес: '+total:tx?'Похоже на ноты. Нажми «Открыть мои ноты».':'В архиве такого нет. Если у тебя есть файл MusicXML, загрузи его.';}
@@ -143,7 +143,7 @@ function parse(){const doc=new DOMParser().parseFromString(tk.getMEI(),'applicat
  const pitch=(n,id)=>{if(pit)return pit.get(n);let o8=0;if(all8.size){const k=n.closest('staff')?.getAttribute('n')+'|'+n.closest('measure')?.getAttribute('xml:id');o8=all8.get(k)||0;if(all8.has(k)&&!o8)return tk.getMIDIValuesForElement(id).pitch}const c=n.querySelector('accid'),g=(x,k)=>x?.getAttribute(k),a=g(n,'accid.ges')||g(n,'accid')||g(c,'accid.ges')||g(c,'accid');return 12*(+(g(n,'oct.ges')||g(n,'oct'))+1)+PC[g(n,'pname')]+(AC[a]||0)+o8};
  const qs=[];for(const e of tm){const t=e.tstamp*k;qs.push([e.qstamp,t]);end=Math.max(end,t);if(e.measureOn)bars.push({id:e.measureOn,t,q:e.qstamp});
   for(const id of e.on||[]){const n=by.get(id);if(!n)continue;const m=pitch(n,id);if(!(m>20&&m<109))continue;const src=n.getAttribute('staff')||n.closest('[staff]')?.getAttribute('staff')||n.closest('staff')?.getAttribute('n')||1;
-   const pn=n.getAttribute('pname'),d=((m-PC[pn])%12+12)%12,ac=d===1?'♯':d===11?'♭':d===2?'𝄪':d===10?'𝄫':'';ns.set(id,{id,m,t,e:t+.2,nm:RU[pn]+ac,h:+src>half?'L':'R',bar:bars.length-1})}
+   const pn=n.getAttribute('pname'),d=((m-PC[pn])%12+12)%12,ac=d===1?'♯':d===11?'♭':d===2?'𝄪':d===10?'𝄫':'';ns.set(id,{id,m,t,e:t+.2,nm:RU[pn]+ac,h:({lh:'L',rh:'R'})[n.getAttribute('type')]||(+src>half?'L':'R'),bar:bars.length-1})}
   for(const id of e.off||[]){const n=ns.get(id);if(n)n.e=t}}
  for(const [b,a] of tieEnd){let x=a;while(!ns.has(x)&&tieEnd.has(x))x=tieEnd.get(x);const A=ns.get(x),Bn=ns.get(b);if(A&&Bn&&A.m===Bn.m&&A!==Bn){Bn.tied=A;A.e=Math.max(A.e,Bn.e)}}
  bars.forEach((b,i)=>b.e=bars[i+1]?.t??end);const ix=new Map(bars.map((b,i)=>[b.id,i]));
