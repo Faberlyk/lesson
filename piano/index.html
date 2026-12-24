@@ -1,17 +1,15 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#111516" media="(prefers-color-scheme:dark)"><title>Классика на фортепиано: ноты, звук, разучивание</title>
+<meta name="theme-color" content="#0d0d0e"><title>Классика на фортепиано: ноты, звук, разучивание</title>
 <meta name="description" content="Архив классики для фортепиано. Выбери пьесу: ноты с названиями и пальцами, живой рояль и клавиатура, которая нажимается в такт.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css"></head><body>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="wide-cyrillic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="style.css"></head><body>
 <header id="top"><div class="w bar"><button id="back" class="ic" hidden aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div id="ttl"><h1 id="h"></h1><p id="sub"></p></div>
-<div id="prog" role="progressbar" aria-label="Пройдено в отрывке"><i></i></div><div id="reps" aria-hidden="true"><i></i><i></i><i></i></div>
+<div id="prog" role="progressbar" aria-label="Пройдено в отрывке"><i></i></div>
 <button id="gear" class="ic" aria-label="Настройки" title="Настройки"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button><button id="ref" class="ic" aria-label="Обновить страницу" title="Обновить страницу"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20.5 4.5V11H14"/></svg></button></div></header>
 
-<main id="home" hidden><div class="w">
-<div class="hero"><div id="hbird" data-mood="hi"></div><p id="hsay" class="bub"></p></div>
-<h2 id="ht"></h2><p id="hs" class="mut"></p><ol id="path"></ol>
-<button id="hgo" class="main big"></button><button id="hall" class="lnk">Выбрать другую пьесу</button>
+<main id="home" hidden><div id="cov" aria-hidden="true"></div><div class="w">
+<h2 id="ht"></h2><p id="hs"></p><button id="hgo" class="main big"></button>
 </div></main>
 
 <main id="lib" hidden><div class="w">
@@ -19,14 +17,14 @@
 <div class="two"><select id="comp" aria-label="Композитор"></select><select id="lev" aria-label="Сложность"></select></div>
 <p id="note" role="status"></p>
 <details id="own"><summary>Добавить свои ноты</summary><button type="button" id="up">Загрузить файл</button><input id="file" type="file" accept=".mxl,.xml,.musicxml,.mei,.abc,.txt" hidden><p>Файлы: MusicXML (.mxl, .musicxml), MEI и ABC. MuseScore умеет сохранять в MusicXML. Фото и PDF сервис не читает.</p><p>Или впиши ноты прямо в строку поиска через пробел: <b>до ре ми</b> или <b>C D E</b>. Диез <b>фа#</b>, бемоль <b>сиb</b>. Октава цифрой: <b>до1</b> первая, <b>до2</b> вторая. Длительность после двоеточия: <b>до:2</b> половинная, <b>до:4</b> четверть, <b>до:8</b> восьмая, <b>до:4.</b> с точкой. Аккорд: <b>до+ми+соль</b>. Пауза: <b>-</b>. Левая рука с новой строки: <b>Л: до ми соль</b>.</p></details></form>
-<p id="cnt" class="mut" role="status"></p><ul id="list"></ul>
+<p id="cnt" class="mut" role="status"></p><ul id="tiles"></ul><ul id="list"></ul>
 <details id="about"><summary>О нотах, звуке и микрофоне</summary><p><b>Микрофон.</b> Звук обрабатывается прямо на твоём устройстве и никуда не отправляется.</p><p><b>Пальцы.</b> Подсказывает программа. У пьес с пометкой «пальцы из издания» часть взята из старых нот. Если учитель говорит иначе, слушай учителя.</p><p><b>Ноты.</b> Шопен: Humdrum digital scores of Chopin first editions, <a href="https://github.com/pl-wnifc/humdrum-chopin-first-editions">Narodowy Instytut Fryderyka Chopina</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, переведены в MEI, темп местами изменён. Остальные: <a href="https://github.com/musetrainer/library">MuseTrainer</a>, заявлены как общественное достояние.</p><p><b>Звук.</b> Salamander Grand Piano, Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, записи укорочены и сжаты. <b>Рисует ноты</b> <a href="https://www.verovio.org">Verovio</a>, LGPL-3.0.</p><p><a href="../homework/">Игры для новичков</a>, отдельная страница.</p></details>
 </div></main>
 
 <main id="hw" hidden><div class="w" id="hwbox"></div></main>
 
 <main id="pl" hidden>
-<div id="ask"><div id="bird" data-mood="hi"></div><div id="cards" aria-live="polite"></div><p id="say" class="bub" role="status"></p></div>
+<div id="ask"><div id="cards" aria-live="polite"></div><p id="say" role="status"></p></div>
 <div id="mid"><div class="chips" id="secs"></div><div id="tk" hidden><span id="tkt"></span><button id="tkd">Отметить</button></div></div>
 <div id="sc" tabindex="0" aria-label="Ноты"><div id="rows"></div></div>
 <div id="kb"><div id="keys"></div></div>

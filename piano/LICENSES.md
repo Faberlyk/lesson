@@ -5,3 +5,5 @@
 - `scores/chopin-*`: Humdrum digital scores of Chopin first editions, Narodowy Instytut Fryderyka Chopina, CC BY 4.0, https://github.com/pl-wnifc/humdrum-chopin-first-editions. Переведены в MEI, редакторские пометки проекта убраны.
 - Остальные `scores/`: библиотека MuseTrainer, https://github.com/musetrainer/library, заявлена как общественное достояние. Переведены в MEI.
 - Лёгкие темы (`easy-*` в `library.json`) переложены для этого сайта.
+- `wide-*.woff2`: Roboto Flex, The Roboto Flex Project Authors, SIL Open Font License 1.1, https://github.com/TypeNetwork/Roboto-Flex. Взято одно начертание (ширина 151, вес 1000) из npm-пакета `@fontsource-variable/roboto-flex`. Текст лицензии: `OFL.txt`.
+- `covers/`: обложки пьес, собственная графика этого сайта.
