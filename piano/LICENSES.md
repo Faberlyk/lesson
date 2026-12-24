@@ -4,6 +4,7 @@
 - `snd/`: Salamander Grand Piano, Alexander Holm, CC BY 3.0, https://creativecommons.org/licenses/by/3.0/. Три слоя силы удара (4, 8, 12) из npm-пакетов `@audio-samples/piano-velocity*`. Записи укорочены и сжаты.
 - `scores/chopin-*`: Humdrum digital scores of Chopin first editions, Narodowy Instytut Fryderyka Chopina, CC BY 4.0, https://github.com/pl-wnifc/humdrum-chopin-first-editions. Переведены в MEI, редакторские пометки проекта убраны.
 - Остальные `scores/`: библиотека MuseTrainer, https://github.com/musetrainer/library, заявлена как общественное достояние. Переведены в MEI.
+- `scores/tchaikovsky-french-song`, `tchaikovsky-sick-doll`, `bach-musette-d`, `schumann-soldiers-march`, `lmozart-bourlesque`: общественное достояние, набраны для этого сайта (`tools/build_school.py`).
 - Переложения (`easy-*` в `library.json`) сделаны для этого сайта.
 - `wide-*.woff2`: Roboto Flex, The Roboto Flex Project Authors, SIL Open Font License 1.1, https://github.com/TypeNetwork/Roboto-Flex. Взято одно начертание (ширина 151, вес 1000) из npm-пакета `@fontsource-variable/roboto-flex`. Текст лицензии: `OFL.txt`.
 - `covers/`: обложки пьес, собственный 3D-рендер этого сайта (`tools/covers.py`), чужих фотографий нет.
