@@ -6,7 +6,7 @@
 <link rel="preload" href="wide-cyrillic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="style.css"></head><body>
 <header id="top"><div class="w bar"><button id="back" class="ic" hidden aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div id="ttl"><h1 id="h"></h1><p id="sub"></p></div>
 <div id="prog" role="progressbar" aria-label="Пройдено в отрывке"><i></i></div>
-<button id="gear" class="ic" aria-label="Настройки" title="Настройки"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button><button id="ref" class="ic" aria-label="Обновить страницу" title="Обновить страницу"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20.5 4.5V11H14"/></svg></button></div></header>
+<div id="hc"><span id="hch"></span><span id="hcn" aria-hidden="true"><i></i><i></i><i></i></span></div><button id="gear" class="ic" aria-label="Настройки" title="Настройки"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button><button id="ref" class="ic" aria-label="Обновить страницу" title="Обновить страницу"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20.5 4.5V11H14"/></svg></button><div id="tip" role="status" hidden><small id="tips"></small><b id="tipb"></b></div></div></header>
 
 <main id="home" hidden><div class="w"><h2 class="hh">Сейчас в тренде</h2>
 <section id="top1"><div id="cov" aria-hidden="true"></div><h3 id="ht"></h3><p id="hs"></p><button id="hgo" class="main big"></button></section>
@@ -47,6 +47,7 @@
 <h3>Темп</h3><div class="seg"><button data-t="35">Учу</button><button data-t="65">Увереннее</button><button data-t="100">Как в жизни</button></div><label for="tempo" class="tl"><input id="tempo" type="range" min="20" max="120" step="5" value="100" aria-label="Темп"><b id="tv">100%</b></label>
 <h3>Рука</h3><div class="seg"><button data-h="L"><i class="dl"></i>Левая</button><button data-h="B">Обе</button><button data-h="R"><i class="dr"></i>Правая</button></div>
 <h3>Подсказки на нотах</h3><div class="seg"><button id="names">Названия</button><button id="fings">Пальцы</button></div>
+<h3>Подсказки, как учить</h3><div class="seg"><button id="hints">Показывать по шагам</button></div>
 <h3>Звук</h3><div class="seg"><button id="ped">Педаль</button><button id="alive">Живая игра</button><button id="loop">По кругу</button></div>
 <h3>Как сайт узнаёт, что я играю</h3><div class="seg"><button id="umic">Через микрофон</button><button id="midi">Цифровое пианино</button></div>
 <button id="print" class="wide" disabled>Распечатать ноты</button><button id="give" class="wide" disabled>Задать этот отрывок на дом</button><button class="kbp wide">Распечатать клавиатуру для стола</button><button class="left wide">Ноты левой руки, басовый ключ</button><button class="again wide">Пройти обучение нотам заново</button></dialog>
