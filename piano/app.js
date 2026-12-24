@@ -1,4 +1,4 @@
-import{hear,Onset,Tune}from'./ear.js';import{lessons,toward,where,total}from'./learn.js';import{score as pdfScore,keyboard,give}from'./pdf.js';import{homework,bars as tBars,hand as tHand}from'./hw.js';
+import{Ear,Tune}from'./ear.js';import{lessons,toward,where,total}from'./learn.js';import{score as pdfScore,keyboard,give}from'./pdf.js';import{homework,bars as tBars,hand as tHand}from'./hw.js';
 const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const RU={c:'до',d:'ре',e:'ми',f:'фа',g:'соль',a:'ля',b:'си'},ACC={s:'♯',f:'♭',x:'𝄪',ss:'𝄪',ff:'𝄫',n:''},PC={c:0,d:2,e:4,f:5,g:7,a:9,b:11},isB=m=>[1,3,6,8,10].includes(m%12);
 const smooth=()=>matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return null}};
@@ -277,8 +277,7 @@ function hit(m,src){const g=L.s[L.i],k=K.get(m);if(!L.need.has(m)){if(!g.some(n=
 
 /* ---------- микрофон: слушает настоящее пианино и поправляет ---------- */
 let mic=null,mute=0;const tune=new Tune(+store('pianoTune')||0);
-/* раз за удар смотрим, насколько пианино выше или ниже нормы. true: это расстроенный инструмент, а не ошибка ученика */
-const retune=(e,h,dt)=>{if(h.off==null)return false;if(dt>=.2&&!e.ad){e.ad=1;if(tune.add(h.off)){e.n=0;store('pianoTune',tune.v);return true}}return tune.n<3&&!h.ok.length&&Math.abs(h.off-tune.v)>38};const micUI=v=>{$('mic').setAttribute('aria-pressed',v);$('mic').style.setProperty('--lv',0);N.micState(v)};
+const micUI=v=>{$('mic').setAttribute('aria-pressed',v);$('mic').style.setProperty('--lv',0);N.micState(v)};
 function micOff(){if(!mic)return;clearInterval(mic.iv);mic.st.getTracks().forEach(t=>t.stop());try{mic.src.disconnect();if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}mic=null;micUI(false)}
 const fail=t=>{say(t,true);return t};let useMic=store('pianoMic')!==false,midiOn=false;
 /* одна кнопка «Играть»: слушаем пианино, а если нельзя, играем по экрану */
@@ -288,22 +287,16 @@ async function micOn(){if(!navigator.mediaDevices?.getUserMedia)return fail('М�
  catch(e){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(x){}return fail(e.name==='NotFoundError'?'Микрофон не найден.':'Нет доступа к микрофону. Разреши его в настройках браузера.')}finally{$('learn').disabled=$('mic').disabled=false}
  if(my!==open.n||!P&&!N.active()){st.getTracks().forEach(t=>t.stop());return}
  const src=ac.createMediaStreamSource(st),A=ac.createAnalyser(),Q=ac.createAnalyser(),z=ac.createGain();A.fftSize=32768;Q.fftSize=2048;Q.smoothingTimeConstant=0;z.gain.value=0;src.connect(A).connect(z).connect(ac.destination);src.connect(Q).connect(z);
- mic={st,src,x:new Float32Array(32768),q:new Float32Array(1024),on:new Onset(ac.sampleRate),A,Q,e:null,lag:0,heard:ac.currentTime};mic.iv=setInterval(listen,25);st.getTracks()[0].onended=()=>{micOff();say('Микрофон отключился. Нажми кнопку ещё раз.')};micUI(true);if(!P)return true;if(L){L.mic=true;want('Слушаю. ')}else{startLearn();if(L){say('Слушаю. '+$('say').textContent)}}return true}
-function listen(){if(!mic)return;const now=ac.currentTime;mic.Q.getFloatFrequencyData(mic.q);const beat=mic.on.push(mic.q,now);$('mic').style.setProperty('--lv',mic.on.level.toFixed(2));if(!L)return N.active()&&listenNote(now,beat);
- if(now<mute){mic.e=null;return}if(beat){mic.e={t:now-.025,i:L.i,l:L,b:null,c:0,n:0};mic.heard=now}
- else if(now-mic.heard>9){mic.heard=now;say('Плохо слышно. Положи телефон ближе к струнам или динамику пианино. Жду: '+L.s[L.i].map(n=>n.nm).join(', ')+'.')}
- const e=mic.e;if(!e)return;const dt=now-e.t,g=L.s[L.i];if(e.l!==L||e.i!==L.i||dt>.6){mic.e=null;return}if(dt<(g.length>1?.15:.1)||e.n++%2)return;
- mic.A.getFloatTimeDomainData(mic.x);const sr=ac.sampleRate,len=Math.round(dt*sr),w=[...new Set(g.map(n=>n.m))],h=hear(mic.x,mic.x.length-len,len,sr,w,tune.v);mic.lag=dt;if(retune(e,h,dt)){if(dt>.4)say('Подстраиваюсь под твоё пианино. Сыграй ещё раз.');return}
- if(h.ok.length&&h.off!=null&&Math.abs(h.off-tune.v)<22)tune.good();for(const m of h.ok)if(L&&L.need.has(m)){hit(m,'mic');if(!L||L.i!==e.i||L!==e.l||!L.tm.length){mic&&(mic.e=null);return}}
- let b=h.extra;if(b==null&&!h.ok.length&&h.sure>.5&&h.best!==null){b=h.best;/* октава от ещё звенящей прошлой ноты или внутри аккорда: не придираемся */if([12,19,24].includes(Math.abs(b-g.reduce((x,n)=>Math.abs(n.m-b)%12===0?n.m:x,g[0].m)))&&(g.length>1||(L.s[L.i-1]||[]).some(n=>n.m===b)))return;/* бас телефон слышит плохо, октаву там не придираем */if(b<57&&w.some(m=>m<48&&Math.abs(m-b)===12))return}
- if(b!=null&&!w.includes(b)){if(b===e.b)e.c++;else{e.b=b;e.c=1}}
- if(e.c>=3&&dt>.24){mic.e=null;return wrong(b,'mic')}
- /* в большом аккорде одну ноту микрофон может не расслышать */
- if(dt>.5&&h.extra==null&&g.length>2&&L.need.size===1&&h.ok.length){mic.e=null;hit([...L.need][0],'mic')}}
-/* уроки нот: ждём одну ноту, решаем по трём одинаковым ответам подряд */
-function listenNote(now,beat){const w=N.want();if(w===null||now<mute){mic.e=null;return}if(beat)mic.e={t:now-.025,w,b:null,c:0,n:0};const e=mic.e;if(!e)return;const dt=now-e.t;if(e.w!==w||dt>.6){mic.e=null;return}if(dt<.1||e.n++%2)return;
- mic.A.getFloatTimeDomainData(mic.x);const sr=ac.sampleRate,len=Math.round(dt*sr),h=hear(mic.x,mic.x.length-len,len,sr,[w],tune.v);if(retune(e,h,dt))return;if(h.ok.length){if(h.off!=null&&Math.abs(h.off-tune.v)<22)tune.good();mic.e=null;return N.hit(w)}
- if(h.sure>.5&&h.best!==null&&!(w<57&&h.best-w===12)){if(h.best===e.b)e.c++;else{e.b=h.best;e.c=1}}if(e.c>=3&&dt>.24){mic.e=null;N.hit(e.b)}}
+ mic={st,src,x:new Float32Array(32768),q:new Float32Array(1024),ear:new Ear(ac.sampleRate),A,Q,lag:0,told:ac.currentTime,k:[],id:0,want:[],prev:[]};mic.iv=setInterval(listen,25);st.getTracks()[0].onended=()=>{micOff();say('Микрофон отключился. Нажми кнопку ещё раз.')};micUI(true);if(!P)return true;if(L){L.mic=true;want('Слушаю. ')}else{startLearn();if(L){say('Слушаю. '+$('say').textContent)}}return true}
+const wave=()=>{mic.A.getFloatTimeDomainData(mic.x);return mic.x};
+/* что ждём сейчас. Новый номер у каждого шага, чтобы звук прошлой ноты не засчитался следующей */
+function step(w,need,...k){if(k.some((v,i)=>v!==mic.k[i])){mic.k=k;mic.id++;mic.prev=mic.want;mic.want=[...new Set(w)]}return{id:mic.id,want:mic.want,need,prev:mic.prev}}
+function listen(){if(!mic)return;const now=ac.currentTime,ear=mic.ear,n=!L&&N.active()?N.want():null;mic.Q.getFloatFrequencyData(mic.q);let s=null;if(now<mute){ear.e=null;ear.heard=now}else if(L)s=step(L.s[L.i].map(n=>n.m),L.need,L,L.tm,L.i);else if(n!==null)s=step([n],new Set([n]),n,mic.seq);
+ const r=ear.push(now,mic.q,wave,s,tune);$('mic').style.setProperty('--lv',ear.on.level.toFixed(2));if(!s)return;
+ if(L&&now-Math.max(ear.heard,mic.told)>9){mic.told=now;say('Плохо слышно. Положи телефон ближе к струнам или динамику пианино. Жду: '+L.s[L.i].map(n=>n.nm).join(', ')+'.')}
+ if(!r)return;mic.lag=r.lag||0;if(r.tuned!=null)store('pianoTune',r.tuned);if(r.tuning&&L)return say('Подстраиваюсь под твоё пианино. Сыграй ещё раз.');
+ if(!L){if(r.ok||r.bad!=null){mic.seq=(mic.seq||0)+1;ear.e=null;N.hit(r.ok?n:r.bad)}return}
+ if(r.bad!=null)return wrong(r.bad,'mic');const l=L,i=L.i,t=L.tm;for(const m of r.ok||[]){if(!L||L!==l||L.i!==i||L.tm!==t)return;if(L.need.has(m))hit(m,'mic')}}
 $('mic').onclick=()=>{if(mic){micOff();if(L){L.mic=false;want('Микрофон выключен, играй на экране.')}}else micOn()};
 /* свежая версия: перечитываем файлы мимо памяти браузера */
 $('ref').onclick=async()=>{$('ref').classList.add('spin');await Promise.all(['./','app.js','learn.js','pdf.js','ear.js','hw.js','style.css','library.json','glyphs.json'].map(u=>fetch(u,{cache:'reload'}).catch(()=>{})));location.reload()};

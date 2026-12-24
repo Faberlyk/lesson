@@ -14,12 +14,12 @@ export class Tune{constructor(v=0){this.v=v;this.l=[];this.n=0}/* n: сколь�
  add(c){this.l.push(c);if(this.l.length>6)this.l.shift();const need=this.n>2?5:Math.abs(c)>45?3:2,q=this.l.slice(-need);if(q.length<need||Math.max(...q)-Math.min(...q)>14)return false;const v=Math.round(q.sort((a,b)=>a-b)[need>>1]);if(Math.abs(v-this.v)<6)return false;this.v=v;this.n=0;return true}}
 /* x: последние отсчёты, on: где началась нота, len: сколько отсчётов после начала брать, tune: сдвиг строя в центах.
    off в ответе: насколько ожидаемая нота прозвучала выше или ниже нормы */
-export function hear(x,on,len,sr,want,tune=0){
+export function hear(x,on,len,sr,want,tune=0,keep=.9){
  const L=Math.min(8192,len),a=on+Math.max(0,len-L),now=spectrum(x,a,L),pa=on-L-Math.round(sr*.012),D=now;
- if(pa>=0){const was=spectrum(x,pa,L);for(let i=0;i<D.length;i++)D[i]=Math.max(0,now[i]-was[i]*.9)}
+ if(pa>=0){const was=spectrum(x,pa,L);for(let i=0;i<D.length;i++)D[i]=Math.max(0,now[i]-was[i]*keep)}
  const hz=sr/N,lo=Math.ceil(50/hz),hi=Math.min(D.length-2,Math.floor(6000/hz));let mx=0;for(let i=lo;i<hi;i++)if(D[i]>mx)mx=D[i];
  let ring=0;for(let i=lo;i<hi;i++)if(now[i]>ring)ring=now[i];/* тот же удар или просто дозвучивает */
- if(mx<2e-4||mx<ring*.09)return{ok:[],best:null,extra:null,sure:0,off:null};
+ if(mx<2.5e-5||mx<ring*.09)return{ok:[],best:null,extra:null,sure:0,off:null,rise:0};
  const amp=f=>{const t=Math.max(hz*1.1,f*.026),p=Math.max(lo-6,Math.floor((f-t)/hz)),q=Math.min(hi,Math.ceil((f+t)/hz));let b=0;for(let i=p;i<=q;i++)if(D[i]>b&&D[i]>=D[i-1]&&D[i]>=D[i+1]&&Math.abs(i*hz-f)<=t)b=D[i];return Math.sqrt(b/mx)};
  const part=m=>{const f=freq(m,tune),r=[];for(let h=1;h<=8;h++){const g=h*f*Math.sqrt(1+.0003*h*h);if(g>6000)break;r.push(amp(g))}return r};
  const sal=r=>{let s=0;r.forEach((v,i)=>s+=(v-.2)*.84**i);return s};
@@ -39,12 +39,44 @@ export function hear(x,on,len,sr,want,tune=0){
  const offs=want.map(m=>{const c=[];for(let h=1;h<=5;h++){const f=freq(m)*h*Math.sqrt(1+.0003*h*h),p=Math.max(lo,Math.floor(f*.949/hz)),q=Math.min(hi,Math.ceil(f*1.053/hz));let k=0;for(let i=p;i<=q;i++)if(D[i]>mx*.03&&D[i]>D[i-1]&&D[i]>=D[i+1]&&(!k||D[i]>D[k]))k=i;if(!k)continue;const a=Math.log(D[k-1]+1e-9),b=Math.log(D[k]),d=Math.log(D[k+1]+1e-9),u=1200*Math.log2((k+.5*(a-d)/(a-2*b+d))*hz/f);if(Math.abs(u)<86)c.push(u)}
   if(!c.length)return null;const md=[...c].sort((a,b)=>a-b)[c.length>>1],y=c.filter(u=>Math.abs(u-md)<12);return y.length>=Math.min(2,m>83?1:2)&&y.length>c.length/2?y.reduce((a,b)=>a+b)/y.length:null}).filter(v=>v!==null);
  const off=offs.length&&Math.max(...offs)-Math.min(...offs)<14?offs.reduce((a,b)=>a+b)/offs.length:null;
- return{off,ok,best,extra,sure:bp&&n>=Math.min(bp.length,best<70?3:2)?bs:0}}
+ return{off,ok,best,extra,rise:mx/ring,sure:bp&&n>=Math.min(bp.length,best<70?3:2)?bs:0}}
 /* начало звука: прирост в спектре поверх шума комнаты и ещё звенящих нот */
 export class Onset{constructor(sr){this.sr=sr;this.p=[];this.h=[];this.last=-1;this.nz=0}
  push(db,t){const lo=2,hi=Math.min(db.length,Math.round(5000/(this.sr/2)*db.length)),m=new Float32Array(hi);let e=0;for(let i=lo;i<hi;i++){m[i]=10**(Math.max(-110,db[i])/20);e+=m[i]*m[i]}
-  const med=[...m.subarray(lo)].sort((a,b)=>a-b)[(hi-lo)>>1];this.nz=this.nz?Math.min(this.nz*1.01,this.nz*.9+med*.1+1e-9):med;const ref=Math.max(2e-5,this.nz*5);let f=0;
+  const med=[...m.subarray(lo)].sort((a,b)=>a-b)[(hi-lo)>>1];this.nz=this.nz?Math.min(this.nz*1.01,this.nz*.9+med*.1+1e-9):med;const ref=Math.max(3e-6,this.nz*5);let f=0;
   for(let i=lo;i<hi;i++){m[i]=Math.log1p(m[i]/ref);if(this.p.length===3){const d=m[i]-Math.max(this.p[1][i-1]||0,this.p[1][i],this.p[1][i+1]||0,this.p[2][i]);if(d>.12)f+=d}}
   this.p=[m,...this.p].slice(0,3);const s=[...this.h].sort((a,b)=>a-b),q=s[s.length>>1]||0,up=f>=(this.h.at(-1)||0)*.8;this.h.push(f);if(this.h.length>20)this.h.shift();this.level=Math.max(0,Math.min(1,(10*Math.log10(e+1e-12)+65)/50));this.f=f;
-  if(this.h.length>5&&up&&f>q*2+ONSET&&this.level>.08&&t-this.last>.12){this.last=t;return true}return false}}
+  if(this.h.length>5&&up&&f>q*2+ONSET&&e>4e-9&&t-this.last>.12){this.last=t;return true}return false}}
 const ONSET=4;
+/* решает по ходу дела, какие из ожидаемых нот прозвучали. Один и тот же код работает на сайте и в проверках.
+   step: {id, want: все ноты шага, need: какие ещё ждём (Set), prev: ноты прошлого шага} */
+const OCT=[12,19,24];
+export class Ear{constructor(sr){this.sr=sr;this.on=new Onset(sr);this.e=null;this.heard=0;this.hid=null;this.beat=-9;this.look=0}
+ push(now,db,wave,step,tune){const beat=this.on.push(db,now),s=step;if(!s)return null;const g=s.want,many=g.length>1;let e=this.e;
+  if(e&&e.id!==s.id){/* следующую ноту ударили раньше, чем узнали прошлую: её удар не теряем */
+   e=!many&&!e.many&&this.beat-e.t>.15&&now-this.beat<.4&&!e.want.includes(g[0])?this.start(this.beat,s):null;this.e=e}
+  if(beat){this.heard=now;this.sus=null;this.hid=s.id;this.beat=now-.025;/* руки редко попадают вместе: второй удар аккорда продолжает первый, а не начинает заново */
+   if(e&&many&&now-e.t<.42&&!e.bad)e.last=now-.025;else e=this.e=this.start(now-.025,s)}
+  if(!e)return this.quiet(now,wave,s,tune);
+  const dt=now-e.t,dl=now-e.last;if(dl>.6){this.e=null;return null}if(dl<(many?.13:.1)||e.n++%2)return null;
+  const x=wave(),len=Math.round(dt*this.sr);let h=hear(x,x.length-len,len,this.sr,g,tune.v);
+  /* та же нота второй раз, а прошлая ещё звенит: вычитаем её мягче, но верим, только если она и есть самая слышная */
+  if(!many&&!h.ok.length&&s.prev?.includes(g[0])&&(h.best===null||!h.sure||(h.best-g[0])%12===0)){const k=hear(x,x.length-len,len,this.sr,g,tune.v,.7);if(k.ok.length&&k.best===g[0])h=k}
+  if(h.off!=null){if(dt>=.2&&!e.ad){e.ad=1;if(tune.add(h.off)){e.n=0;return{tuned:tune.v}}}
+   if(tune.n<3&&!h.ok.length&&Math.abs(h.off-tune.v)>38)return dt>.4?{tuning:true}:null}
+  if(h.ok.length&&h.off!=null&&Math.abs(h.off-tune.v)<22)tune.good();
+  /* в аккорде вторая рука могла только начать: верим ноте, если видим её второй раз или аккорд уже раскрылся */const all=h.extra==null&&[...s.need].every(m=>h.ok.includes(m)),sure=many&&dt<.2&&!all?h.ok.filter(m=>e.seen.has(m)):h.ok;for(const m of h.ok)e.seen.add(m);const ok=sure.filter(m=>s.need.has(m));for(const m of sure)e.ok.add(m);
+  /* у струны высота чёткая с первого мига, у голоса и стука нет: такому звуку верим, только если нота держится */
+  if(ok.length&&!many){const o=e.o;e.o=h.off;if((h.off==null||Math.abs(h.off-tune.v)>45||/* тихий звук проверяем дважды */this.on.level<.2&&(o==null||Math.abs(h.off-o)>8))&&!(++e.dim>3))return null}
+  if(ok.length)return{ok,lag:dt};
+  let b=h.extra;if(b==null&&!h.ok.length&&!e.ok.size&&h.sure>.5&&h.best!==null){b=h.best;
+   /* октава от ещё звенящей прошлой ноты или внутри аккорда: не придираемся. Бас телефон слышит плохо, октаву там не придираем */
+   if(OCT.includes(Math.abs(b-g.reduce((x,m)=>Math.abs(m-b)%12===0?m:x,g[0])))&&(many||s.prev?.some(m=>Math.abs(m-b)%12===0)))return null;if(b<57&&g.some(m=>m<48&&Math.abs(m-b)===12))return null}
+  if(b!=null&&!g.includes(b)){if(b===e.b)e.c++;else{e.b=b;e.c=1}}
+  if(e.c>=3&&dl>.24){this.e=null;return{bad:b,lag:dt}}
+  /* в аккорде одну ноту микрофон может не расслышать: остальные верны и чужих нет */
+  if(dl>.3&&h.extra==null&&g.length>2&&s.need.size===1&&e.ok.size>=g.length-1){this.e=null;return{ok:[...s.need],lag:dt}}
+  return null}
+ start(t,s){return{t,last:t,dim:0,o:null,id:s.id,want:s.want,many:s.want.length>1,n:0,c:0,b:null,seen:new Set(),ok:new Set()}}
+ /* удар не заметили, а нота звучит: раз в 0,12 секунды смотрим, не появилось ли новое. Ноту прошлого шага так не засчитываем, она может просто звенеть */
+ quiet(now,wave,s,tune){if(s.want.length>1||now-this.look<.12||now-this.heard<(this.hid===s.id?1.2:.45))return null;this.look=now;const need=[...s.need];if(need.some(m=>s.prev?.includes(m)))return null;const x=wave(),len=Math.round(.19*this.sr),h=hear(x,x.length-len,len,this.sr,s.want,tune.v);if(!(h.rise>.35)||h.extra!=null||h.off==null||Math.abs(h.off-tune.v)>30){this.sus=null;return null}const ok=h.ok.filter(m=>s.need.has(m)&&(h.best===m||s.want.length>1));if(!ok.length){this.sus=null;return null}/* верим со второго взгляда: первый мог застать самое начало чужого удара *//* и высота должна стоять на месте: голос плывёт, струна нет */const k=s.id+':'+ok;if(this.sus!==k||Math.abs(h.off-this.so)>6){this.sus=k;this.so=h.off;return null}this.sus=null;this.heard=now;return{ok,lag:.25}}}
