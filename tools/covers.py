@@ -56,7 +56,7 @@ def strings():
         for j in(0,1.6):bpy.ops.mesh.primitive_cylinder_add(radius=.34,depth=3,location=(x+j*.4,17.6+j,1.4),vertices=24);o=bpy.context.object;o.data.materials.append(ST);q=o.modifiers.new('b','BEVEL');q.width=.07;bpy.ops.object.shade_smooth()
 # тёплый и холодный свет задают настроение
 C=dict(blue=((.55,.72,1),(.2,.4,1)),warm=((1,.78,.55),(1,.36,.1)),gold=((1,.86,.66),(1,.6,.2)),violet=((.86,.78,1),(.5,.2,1)),green=((.8,1,.88),(.1,.8,.4)),red=((1,.86,.8),(1,.06,.05)),neutral=((1,.97,.93),(.65,.8,1)),rose=((1,.88,.84),(1,.3,.35)))
-V=dict(clair=('low','blue'),elise=('top','rose'),entertainer=('front','gold'),gymnopedie=('strings','violet'),king=('low','green'),minuet=('top','neutral'),moonlight=('along','blue'),nocturne=('macro','blue'),ode=('along','warm'),prelude=('front','neutral'),shchedryk=('macro','red'),turca=('strings','gold'))
+V=dict(clair=('low','blue'),elise=('top','rose'),entertainer=('front','gold'),gymnopedie=('strings','violet'),king=('low','green'),minuet=('top','neutral'),moonlight=('along','blue'),nocturne=('macro','blue'),ode=('along','warm'),prelude=('front','neutral'),shchedryk=('macro','red'),turca=('strings','gold'),jingle=('macro','warm'),swan=('front','blue'),largo=('along','rose'))
 shot,tone=V[name];k,a=C[tone];E=1
 if shot!='strings':keyboard()
 else:strings()
@@ -71,6 +71,9 @@ elif name=='moonlight':cam((-30,3.2,8.8),(0,7.4,0),58,.3,(-12,5.8,.9),0,-.06);ar
 elif name=='ode':cam((29,-1.5,10.5),(0,8,0),60,.3,(12,5.8,.9),0,-.06);area((-22,36,26),(2,8,0),12,60000,k,32);area((18,-24,18),(8,6,0),10,14000,a,gl=False);area((34,20,30),(8,8,0),8,14000,k)
 elif name=='nocturne':cam((-9,-7.5,6.2),(1,7.8,.3),62,.42,(-1.8,5.3,.7),0,-.08);area((16,32,22),T,10,34000,k,28);area((-26,10,12),(-2,8,0),8,9000,a)
 elif name=='shchedryk':cam((8.5,-9,8.2),(-1,7.4,.2),62,.42,(1.8,5.3,.7),0,-.08);area((-16,32,22),T,10,36000,k,28);area((26,12,12),(2,8,0),8,14000,a)
+elif name=='jingle':cam((-20,-10,13),(2,8.5,.2),60,.4,(-6,5.6,.8),-8,-.06);area((28,28,28),T,12,40000,k,30);area((-26,16,12),(-2,8,0),8,16000,(1,.08,.05))
+elif name=='swan':cam((2,-20,25),(-2,7.2,0),62,.5,(-1,6,.6),-34,-.06);area((-30,26,16),T,8,34000,k,30);area((26,2,18),(4,6,0),8,2500,(1,1,1),gl=False)
+elif name=='largo':cam((-26,-4,12),(0,8,0),58,.3,(-9,5.8,.9),6,-.06);area((22,34,24),(-2,8,0),12,52000,C['gold'][0],32);area((-20,-20,18),(-6,6,0),10,9000,a,gl=False)
 elif name=='gymnopedie':cam((20,-21,17),(1,4,0),50,.5,(5,-.5,1.6),0,-.05);area((-26,30,34),(0,2,0),14,42000,k,26);area((32,14,16),(4,2,0),9,16000,a)
 else:cam((-23,-20,15),(-1,4,0),52,.5,(-6.5,-.5,1.6),0,-.05);area((26,30,34),(0,2,0),14,34000,k,26);area((-32,14,16),(-4,2,0),9,9000,a)
 w=bpy.data.worlds.new('w');S.world=w;w.use_nodes=True;w.node_tree.nodes['Background'].inputs[0].default_value=(*[x*.012 for x in k],1)
