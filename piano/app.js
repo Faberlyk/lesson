@@ -289,7 +289,7 @@ function listenNote(now,beat){const w=N.want();if(w===null||now<mute){mic.e=null
  if(h.sure>.5&&h.best!==null&&!(w<57&&h.best-w===12)){if(h.best===e.b)e.c++;else{e.b=h.best;e.c=1}}if(e.c>=3&&dt>.24){mic.e=null;N.hit(e.b)}}
 $('mic').onclick=()=>{if(mic){micOff();if(L){L.mic=false;want('Микрофон выключен, играй на экране.')}}else micOn()};
 /* свежая версия: перечитываем файлы мимо памяти браузера */
-$('ref').onclick=async()=>{stop();$('ld').hidden=false;try{sessionStorage.setItem('rf','1')}catch(e){}await Promise.all([new Promise(r=>setTimeout(r,1500)),...['./','app.js','learn.js','pdf.js','ear.js','hw.js','style.css','library.json','glyphs.json'].map(u=>fetch(u,{cache:'reload'}).catch(()=>{}))]);location.reload()};
+$('ref').onclick=async()=>{$('ref').classList.add('spin');await Promise.all(['./','app.js','learn.js','pdf.js','ear.js','hw.js','style.css','library.json','glyphs.json'].map(u=>fetch(u,{cache:'reload'}).catch(()=>{})));location.reload()};
 
 /* ввод: экран и цифровое пианино */
 const held=new Map(),down=(m,v=.7,id=m)=>{if(m<21||m>108)return;audio();if(id!==m)mute=ac.currentTime+.7;if(buf?.[1].size){held.get(id)?.();const s=strike(m,v,ac.currentTime);held.set(id,()=>{const t=Math.max(ac.currentTime,0);s.g.gain.setTargetAtTime(0,t+.05,.1);s.stop(t+.9)})}else load().catch(()=>{});const k=K.get(m);k?.classList.add('you');setTimeout(()=>k?.classList.remove('you'),250);if(L)hit(m,id===m?'midi':undefined);else N.hit(m)},up=id=>{held.get(id)?.();held.delete(id)};
@@ -345,4 +345,3 @@ async function route(){const id=decodeURIComponent(location.hash.slice(1)),q=/^(
 tempo(100);setHand('B');
 try{const r=await fetch('library.json');if(!r.ok)throw 0;LIB=await r.json();LIB.forEach(p=>p.k=norm(p.t+' '+p.c+' '+p.a));chips()}catch(e){$('note').textContent=$('hs').textContent='Архив не загрузился. Проверь интернет и обнови страницу.'}
 addEventListener('hashchange',route);route();
-if(!$('ld').hidden)setTimeout(()=>{$('ld').hidden=true},700);
