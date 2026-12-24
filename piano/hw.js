@@ -21,9 +21,8 @@ export function homework({$,el,store,title,playable,gz}){
    const head=el('div','hwh');if(ro)head.append(el('h2','','Результат: '+(res.name||'ученик')));head.append(el('p','mut',l.length?`Сделано ${done} из ${l.length}`:'Заданий пока нет.'));if(flash)head.append(el('p','flash',flash));
    const ul=el('ul','hwl');l.forEach(t=>ul.append(card(t,ro,redraw)));box.replaceChildren(head,ul);
    if(ro)return;
-   const how=el('p','mut','Чтобы добавить задание, открой пьесу, выбери такты и руку, затем «Темп» и «Задать на дом».');box.append(how);
-   if(l.length)box.append(sender());
-   const g=el('p');const a=el('a','','Игры для новичков: найди ноту, эхо, ритм');a.href='../homework/';g.append(a);box.append(g)}};
+   const how=el('p','mut','Чтобы добавить задание, открой пьесу, выбери такты и руку, затем в настройках «Задать этот отрывок на дом».');box.append(how);
+   if(l.length)box.append(sender());}};
  function card(t,ro,redraw){const li=el('li','hwc'+(t.done?' done':'')),lab=el('label','chk'),c=el('input');c.type='checkbox';c.checked=!!t.done;c.disabled=ro;c.onchange=()=>{H.mark(t,c.checked);redraw()};lab.append(c,el('b','',title(t.p)));li.append(lab);
   const b=bars(t);li.append(el('p','mut',b[0].toUpperCase()+b.slice(1)+', '+hand(t)));if(t.note)li.append(el('p','nt',t.note));
   const n=t.tries.length,last=t.tries.at(-1),err=x=>x?plural(x,'ошибка','ошибки','ошибок'):'без ошибок';
