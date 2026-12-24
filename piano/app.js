@@ -1,3 +1,4 @@
+import{hear,Onset}from'./ear.js';
 const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const RU={c:'до',d:'ре',e:'ми',f:'фа',g:'соль',a:'ля',b:'си'},ACC={s:'♯',f:'♭',x:'𝄪',ss:'𝄪',ff:'𝄫',n:''},PC={c:0,d:2,e:4,f:5,g:7,a:9,b:11},isB=m=>[1,3,6,8,10].includes(m%12);
 const smooth=()=>matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return null}};
@@ -45,13 +46,13 @@ let eng;function engine(){return eng=eng||new Promise((y,n)=>{const s=document.c
 let tk,P=null,V={},cur=0,hand='B',usePed=true,alive=true,loop=false,per=4;
 async function open(id){stop();endLearn();const my=open.n=(open.n||0)+1,p=LIB.find(x=>x.id===id),m=mine.find(x=>x.id===id)||temp[id];
  if(!p&&!m){location.hash='';return}
- document.body.classList.add('pl');$('lib').hidden=true;$('pl').hidden=false;$('back').hidden=false;$('h').textContent=m?m.t:p.t;document.title=$('h').textContent;$('sub').textContent=m?'Мои ноты':p.c;$('rows').replaceChildren();$('keys').replaceChildren();$('secs').replaceChildren();$('play').disabled=$('learn').disabled=true;say(eng?'Раскладываю ноты…':'Раскладываю ноты… Первый раз это дольше.');
+ document.body.classList.add('pl');$('lib').hidden=true;$('pl').hidden=false;$('back').hidden=false;$('h').textContent=m?m.t:p.t;document.title=$('h').textContent;$('sub').textContent=m?'Мои ноты':p.c;$('rows').replaceChildren();$('keys').replaceChildren();$('secs').replaceChildren();$('play').disabled=$('learn').disabled=$('mic').disabled=true;say(eng?'Раскладываю ноты…':'Раскладываю ноты… Первый раз это дольше.');
  try{let mei;if(p?.x)mei=textMEI(parseText(p.x));else if(m)mei=temp[id]?.mei||new TextDecoder().decode(await gz(Uint8Array.from(atob(localStorage.getItem(id)),c=>c.charCodeAt(0)),DecompressionStream));
   else{const r=await fetch('scores/'+id+'.mei.gz');if(!r.ok)throw 0;mei=new TextDecoder().decode(await gz(new Uint8Array(await r.arrayBuffer()),DecompressionStream))}
   tk=await engine();if(my!==open.n)return;await new Promise(r=>setTimeout(r,30));
-  let k=0;mei=mei.replace(/<measure(?=[ >])(?![^>]*xml:id)/g,()=>`<measure xml:id="bar${++k}x"`);P={id,mei,old:/Бах|Петцольд|Моцарт/.test(p?.c||''),rate:p?.r||1,autoPed:!!p?.ped};unfold();layout();parse();cur=0;ranges();fragment(0);load().catch(()=>{});$('play').disabled=$('learn').disabled=false;say(navigator.audioSession||!/iP(hone|ad)/.test(navigator.userAgent)?'Нажми на такт, и музыка начнётся с него.':'Если звука нет, выключи беззвучный режим.')}
+  let k=0;mei=mei.replace(/<measure(?=[ >])(?![^>]*xml:id)/g,()=>`<measure xml:id="bar${++k}x"`);P={id,mei,old:/Бах|Петцольд|Моцарт/.test(p?.c||''),rate:p?.r||1,autoPed:!!p?.ped};unfold();layout();parse();cur=0;ranges();fragment(0);load().catch(()=>{});$('play').disabled=$('learn').disabled=$('mic').disabled=false;say(navigator.audioSession||!/iP(hone|ad)/.test(navigator.userAgent)?'Нажми на такт, и музыка начнётся с него.':'Если звука нет, выключи беззвучный режим.')}
  catch(e){console.error(e);if(my===open.n)say('Не получилось открыть ноты. Проверь интернет и попробуй ещё раз.')}}
-const say=t=>{$('say').textContent=t};
+const say=(t,bad)=>{$('say').textContent=t;$('say').classList.toggle('err',!!bad)};
 /* порядок тактов с повторами и вольтами */
 function unfold(){P.seq=null;if(!/rpt|<ending|<expansion/.test(P.mei))return;tk.resetOptions();tk.setOptions({breaks:'none',xmlIdSeed:11});if(tk.loadData(P.mei))P.seq=tk.renderToTimemap({includeMeasures:true}).filter(e=>e.measureOn).map(e=>e.measureOn.replace(/-rend\d+$/,''))}
 function layout(){const w=$('rows').clientWidth-(innerWidth<700?16:32),scale=innerHeight<520?31:innerWidth<700?34:42;P.w=w;tk.setOptions({pageWidth:Math.round(w*100/scale),pageHeight:100,scale,header:'none',footer:'none',adjustPageHeight:true,breaks:'auto',pageMarginLeft:20,pageMarginRight:20,pageMarginTop:20,pageMarginBottom:20,spacingLinear:.34,spacingNonLinear:.58,svgViewBox:true,mnumInterval:0,expandNever:true,svgCss:'',xmlIdSeed:11});if(!tk.loadData(P.mei))throw Error('load')}
@@ -145,7 +146,7 @@ function finger(h){const sg=h==='R'?1:-1,gs=[];for(const n of P.all){if(n.h!==h)
 
 /* ---------- отрывки и строки ---------- */
 function ranges(){const N=P.bars.length;per=N>150?8:4;P.sec=[[0,N-1]];for(let a=0;a<N;a+=per)P.sec.push([a,Math.min(N,a+per)-1]);
- $('secs').replaceChildren(...P.sec.map(([a,b],i)=>{const x=el('button','',i?(a===b?a+1:`${a+1}–${b+1}`):'Вся пьеса');x.onclick=()=>{const l=!!L;endLearn();fragment(i);if(l)startLearn()};return x}));
+ $('secs').replaceChildren(...P.sec.map(([a,b],i)=>{const x=el('button','',i?(a===b?a+1:`${a+1}–${b+1}`):'Вся пьеса');x.onclick=()=>{const l=!!L;endLearn(true);fragment(i);if(l)startLearn()};return x}));
  const pg=tk.getPageCount();P.rows=Array.from({length:pg},(_,i)=>{const d=el('div','sys');d.p=i+1;d.style.minHeight='230px';return d});P.bars.forEach(b=>b.p=tk.getPageWithElement(b.id));$('rows').replaceChildren(...P.rows);
  io?.disconnect();io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)row(e.target)}),{root:$('sc'),rootMargin:'500px'});P.rows.forEach(r=>io.observe(r))}
 let io;
@@ -206,17 +207,48 @@ async function begin(at){stop();endLearn();const my=tok;audio();{$('play').textC
 
 /* ---------- учить по шагам: программа ждёт верные клавиши ---------- */
 let L=null;const REP=3;
-function startLearn(){stop();audio();load().catch(()=>say('Звук не загрузился, но учить можно.'));if(cur===0)fragment(1);L={rep:0,err:0};awake(true);$('ctl').classList.add('lrn');$('more').open=false;keys();$('learn').setAttribute('aria-pressed',true);$('learn').textContent='Закончить';prep();if(L)want()}
-function endLearn(){if(!L)return;L=null;awake(false);$('ctl').classList.remove('lrn');$('learn').setAttribute('aria-pressed',false);$('learn').textContent='Учить по шагам';if(P?.rows)keys();wipe()}
-function prep(){const s=[];for(const n of P.all)if(n.bar>=P.a&&n.bar<=P.b&&(hand==='B'||n.h===hand)){const g=s.at(-1);if(g&&n.t-g[0].t<.012)g.push(n);else s.push([n])}L.s=s;L.i=0;L.err=0;if(!s.length){say('В этом отрывке для выбранной руки нот нет.');endLearn()}}
+function startLearn(){stop();audio();load().catch(()=>say('Звук не загрузился, но учить можно.'));if(cur===0)fragment(1);L={rep:0,err:0};awake(true);$('ctl').classList.add('lrn');$('more').open=false;keys();$('learn').setAttribute('aria-pressed',true);$('learn').textContent='Закончить';L.mic=!!mic;prep();if(L)want()}
+function endLearn(keep){if(!keep)micOff();if(!L)return;L=null;awake(false);$('ctl').classList.remove('lrn');$('learn').setAttribute('aria-pressed',false);$('learn').innerHTML='Учить<span class="wd"> по шагам</span>';if(P?.rows)keys();wipe()}
+function prep(){const s=[];for(const n of P.all)if(n.bar>=P.a&&n.bar<=P.b&&(hand==='B'||n.h===hand)){const g=s.at(-1);if(g&&n.t-g[0].t<.012)g.push(n);else s.push([n])}L.s=s;L.i=0;L.err=0;L.tm=[];L.badAt=-1;if(!s.length){say('В этом отрывке для выбранной руки нот нет.');endLearn()}}
 function want(x){wipe();const g=L.s[L.i];L.need=new Set(g.map(n=>n.m));for(const n of g){const k=K.get(n.m);if(k){k.classList.add('n'+n.h);k.firstChild.textContent=n.f||''}n.c?.classList.add('on')}{const b=$('kb'),x=g.map(n=>K.get(n.m)).filter(Boolean).map(k=>k.offsetLeft);if(b.scrollWidth>b.clientWidth&&x.length){const lo=Math.min(...x),hi=Math.max(...x)+32;if(lo<b.scrollLeft+10||hi>b.scrollLeft+b.clientWidth-10)b.scrollTo({left:hi-lo<b.clientWidth-20?(lo+hi-b.clientWidth)/2:lo-10,behavior:smooth()})}}show(g[0].bar);for(const n of g)n.c?.classList.add('on');
  const w=[...g].sort((a,b)=>a.m-b.m).map(n=>n.nm+(n.f?' ('+n.f+')':'')).join(', ');say(`${x||''}${g.length>1?'Вместе':'Нажми'}: ${w}. Повтор ${L.rep+1} из ${REP}`)}
-function hit(m){const g=L.s[L.i],k=K.get(m);if(!L.need.has(m)){if(g.some(n=>n.m===m))return;L.err++;k?.classList.add('bad');setTimeout(()=>k?.classList.remove('bad'),300);return}
- L.need.delete(m);const n=g.find(x=>x.m===m);k?.classList.remove('nL','nR');k?.classList.add(n.h);if(L.need.size)return;const me=L;setTimeout(()=>{if(L!==me)return;if(++L.i<L.s.length)return want();const er=L.err;
-  if(er)return prep(),L&&want(`Ошибок: ${er}, этот повтор не считаем. `);if(++L.rep<REP)return prep(),L&&want('Чисто! ');if(cur+1<P.sec.length){const c=cur+1;L.rep=0;const l=L;fragment(c);L=l;keys();prep();if(L)want('Отрывок выучен, идём дальше. ')}else{endLearn();say('Вся пьеса пройдена! Теперь послушай её целиком и попробуй в темпе.')}},140)}
+const NOTE=['до','до♯','ре','ре♯','ми','фа','фа♯','соль','соль♯','ля','ля♯','си'];
+/* поправка словами: что прозвучало, что нужно и куда сдвинуть руку */
+function wrong(m,src){if(L.badAt!==L.i){L.err++;L.badAt=L.i}const k=K.get(m);if(k){k.classList.add('bad');setTimeout(()=>k.classList.remove('bad'),src==='mic'?1200:400)}
+ const w=L.s[L.i].filter(n=>L.need.has(n.m)).sort((a,b)=>Math.abs(a.m-m)-Math.abs(b.m-m))[0];if(!w)return;const d=w.m-m,side=d>0?'правее':'левее';
+ say(`${src==='mic'?'Слышу':'Это'} ${NOTE[m%12]}, а нужно ${w.nm}${w.f?' ('+w.f+')':''}: ${d%12===0?'та же нота, но '+(Math.abs(d)===12?'на октаву ':'на две октавы ')+side:Math.abs(d)===1?'соседняя клавиша '+(d>0?'справа':'слева'):side}.`,true)}
+/* ровность: сравниваем паузы между нотами с нотами, темп берём твой */
+function pace(){const s=L.s,t=L.tm,r=[];for(let i=1;i<s.length;i++){const e=s[i][0].t-s[i-1][0].t;if(e>.02&&t[i]&&t[i-1])r.push([(t[i]-t[i-1])/e,s[i][0].bar+1])}if(r.length<4)return'';const med=r.map(x=>x[0]).sort((a,b)=>a-b)[r.length>>1];let w=null,wd=.55;for(const[x,b]of r){const d=Math.abs(Math.log2(x/med));if(d>wd){wd=d;w=[x>med,b]}}return w?`Ноты верные, но в такте ${w[1]} ${w[0]?'задержка':'поспешил'}. `:'И ровно! '}
+function hit(m,src){const g=L.s[L.i],k=K.get(m);if(!L.need.has(m)){if(!g.some(n=>n.m===m))wrong(m,src);return}
+ if(!L.tm[L.i])L.tm[L.i]=performance.now()/1000-(src==='mic'&&mic?mic.lag:0);L.need.delete(m);const n=g.find(x=>x.m===m);k?.classList.remove('nL','nR');k?.classList.add(n.h);if(L.need.size)return;const me=L,go=()=>{if(L!==me)return;if(++L.i<L.s.length)return want();const er=L.err,pc=src?pace():'';
+  if(er)return prep(),L&&want(`Ошибок: ${er}, этот повтор не считаем. `);if(++L.rep<REP)return prep(),L&&want('Чисто! '+pc);if(cur+1<P.sec.length){const c=cur+1;L.rep=0;const l=L;fragment(c);L=l;keys();prep();if(L)want('Отрывок выучен, идём дальше. ')}else{endLearn();say('Вся пьеса пройдена! Теперь послушай её целиком и попробуй в темпе.')}};src?go():setTimeout(go,140)}
+
+/* ---------- микрофон: слушает настоящее пианино и поправляет ---------- */
+let mic=null,mute=0;const micUI=v=>{$('mic').setAttribute('aria-pressed',v);$('mic').style.setProperty('--lv',0)};
+function micOff(){if(!mic)return;clearInterval(mic.iv);mic.st.getTracks().forEach(t=>t.stop());try{mic.src.disconnect();if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}mic=null;micUI(false)}
+async function micOn(){if(!navigator.mediaDevices?.getUserMedia)return say('Здесь микрофон недоступен. Открой страницу в Safari или Chrome, не внутри другого приложения.');
+ stop();audio();const my=open.n;say('Разреши доступ к микрофону.');$('mic').disabled=true;let st;try{if(navigator.audioSession)navigator.audioSession.type='play-and-record';st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}
+ catch(e){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(x){}return say(e.name==='NotFoundError'?'Микрофон не найден.':'Доступ к микрофону закрыт. Разреши его в настройках браузера для этого сайта и нажми ещё раз.')}finally{$('mic').disabled=false}
+ if(my!==open.n||!P){st.getTracks().forEach(t=>t.stop());return}
+ const src=ac.createMediaStreamSource(st),A=ac.createAnalyser(),Q=ac.createAnalyser(),z=ac.createGain();A.fftSize=32768;Q.fftSize=2048;Q.smoothingTimeConstant=0;z.gain.value=0;src.connect(A).connect(z).connect(ac.destination);src.connect(Q).connect(z);
+ mic={st,src,x:new Float32Array(32768),q:new Float32Array(1024),on:new Onset(ac.sampleRate),A,Q,e:null,lag:0,heard:ac.currentTime};mic.iv=setInterval(listen,25);st.getTracks()[0].onended=()=>{micOff();say('Микрофон отключился. Нажми кнопку ещё раз.')};micUI(true);if(L){L.mic=true;want('Слушаю. ')}else{startLearn();if(L){const t=$('say').textContent;say('Слушаю. '+t)}}}
+function listen(){if(!mic)return;const now=ac.currentTime;mic.Q.getFloatFrequencyData(mic.q);const beat=mic.on.push(mic.q,now);$('mic').style.setProperty('--lv',mic.on.level.toFixed(2));if(!L)return;
+ if(now<mute){mic.e=null;return}if(beat){mic.e={t:now-.025,i:L.i,l:L,b:null,c:0,n:0};mic.heard=now}
+ else if(now-mic.heard>9){mic.heard=now;say('Плохо слышно. Положи телефон ближе к струнам или динамику пианино. Жду: '+L.s[L.i].map(n=>n.nm).join(', ')+'.')}
+ const e=mic.e;if(!e)return;const dt=now-e.t,g=L.s[L.i];if(e.l!==L||e.i!==L.i||dt>.6){mic.e=null;return}if(dt<(g.length>1?.15:.1)||e.n++%2)return;
+ mic.A.getFloatTimeDomainData(mic.x);const sr=ac.sampleRate,len=Math.round(dt*sr),w=[...new Set(g.map(n=>n.m))],h=hear(mic.x,mic.x.length-len,len,sr,w);mic.lag=dt;
+ for(const m of h.ok)if(L&&L.need.has(m)){hit(m,'mic');if(!L||L.i!==e.i||L!==e.l||!L.tm.length){mic&&(mic.e=null);return}}
+ let b=h.extra;if(b==null&&!h.ok.length&&h.sure>.5&&h.best!==null){b=h.best;/* октава от ещё звенящей прошлой ноты или внутри аккорда: не придираемся */if([12,19,24].includes(Math.abs(b-g.reduce((x,n)=>Math.abs(n.m-b)%12===0?n.m:x,g[0].m)))&&(g.length>1||(L.s[L.i-1]||[]).some(n=>n.m===b)))return;/* бас телефон слышит плохо, октаву там не придираем */if(b<57&&w.some(m=>m<48&&Math.abs(m-b)===12))return}
+ if(b!=null&&!w.includes(b)){if(b===e.b)e.c++;else{e.b=b;e.c=1}}
+ if(e.c>=3&&dt>.24){mic.e=null;return wrong(b,'mic')}
+ /* в большом аккорде одну ноту микрофон может не расслышать */
+ if(dt>.5&&h.extra==null&&g.length>2&&L.need.size===1&&h.ok.length){mic.e=null;hit([...L.need][0],'mic')}}
+$('mic').onclick=()=>{if(mic){endLearn();say('Микрофон выключен.')}else micOn()};
+/* свежая версия: перечитываем файлы мимо памяти браузера */
+$('ref').onclick=async()=>{$('ref').classList.add('spin');await Promise.all(['./','app.js','ear.js','style.css','library.json'].map(u=>fetch(u,{cache:'reload'}).catch(()=>{})));location.reload()};
 
 /* ввод: экран и цифровое пианино */
-const held=new Map(),down=(m,v=.7,id=m)=>{if(m<21||m>108)return;audio();if(buf?.[1].size){held.get(id)?.();const s=strike(m,v,ac.currentTime);held.set(id,()=>{const t=Math.max(ac.currentTime,0);s.g.gain.setTargetAtTime(0,t+.05,.1);s.stop(t+.9)})}else load().catch(()=>{});const k=K.get(m);k?.classList.add('you');setTimeout(()=>k?.classList.remove('you'),250);if(L)hit(m)},up=id=>{held.get(id)?.();held.delete(id)};
+const held=new Map(),down=(m,v=.7,id=m)=>{if(m<21||m>108)return;audio();if(id!==m)mute=ac.currentTime+.7;if(buf?.[1].size){held.get(id)?.();const s=strike(m,v,ac.currentTime);held.set(id,()=>{const t=Math.max(ac.currentTime,0);s.g.gain.setTargetAtTime(0,t+.05,.1);s.stop(t+.9)})}else load().catch(()=>{});const k=K.get(m);k?.classList.add('you');setTimeout(()=>k?.classList.remove('you'),250);if(L)hit(m,id===m?'midi':undefined)},up=id=>{held.get(id)?.();held.delete(id)};
 $('keys').addEventListener('pointerdown',e=>{const k=e.target.closest('.wk,.bk');if(!k)return;e.preventDefault();down(k.m,.7,'p'+e.pointerId)});for(const t of['pointerup','pointercancel'])addEventListener(t,e=>up('p'+e.pointerId));
 $('midi').onclick=async()=>{if(!navigator.requestMIDIAccess)return say('Этот браузер не умеет подключать пианино. Открой страницу в Chrome или Edge на компьютере или Android.');try{const a=await navigator.requestMIDIAccess(),bind=()=>{let c=0;for(const i of a.inputs.values()){c++;i.onmidimessage=e=>{const[s,m,v]=e.data;if((s&240)===144&&v)down(m,.25+v/127*.7);else if((s&240)===128||(s&240)===144)up(m)}}say(c?'Пианино подключено. Нажми «Учить по шагам» и играй.':'Пианино не найдено. Подключи его кабелем USB и включи.')};a.onstatechange=bind;bind()}catch(e){say('Браузер не разрешил доступ к пианино.')}};
 
@@ -230,12 +262,12 @@ const setHand=h=>{hand=h;document.querySelectorAll('[data-h]').forEach(b=>press2
 const tog=(id,v,f)=>{const b=$(id);press2(b,v);b.onclick=()=>{v=!v;press2(b,v);f(v)}};
 tog('names',true,v=>$('rows').classList.toggle('hn',!v));tog('fings',true,v=>$('rows').classList.toggle('hf',!v));tog('ped',true,v=>{usePed=v;again()});tog('alive',true,v=>{alive=v;again()});tog('loop',false,v=>loop=v);
 $('back').onclick=()=>{location.hash=''};
-let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!P?.rows||$('pl').hidden)return;const w=$('rows').clientWidth-(innerWidth<700?16:32);if(Math.abs(w-P.w)<3)return keys();const c=cur;endLearn();stop();layout();parse();ranges();fragment(c)},250)});
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!P?.rows||$('pl').hidden)return;const w=$('rows').clientWidth-(innerWidth<700?16:32);if(Math.abs(w-P.w)<3)return keys();const c=cur,l=!!L;endLearn(true);stop();layout();parse();ranges();fragment(c);if(l)startLearn()},250)});
 $('q').oninput=()=>{list();$('note').textContent=''};$('q').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!/^\s*(п|л|r|l)[^\s]*:/i.test($('q').value)){e.preventDefault();$('f').requestSubmit()}};
 $('f').onsubmit=e=>{e.preventDefault();const t=parseText($('q').value.trim()),l=found();if(t)keep('Мои ноты: '+$('q').value.trim().replace(/\s+/g,' ').slice(0,40),textMEI(t));else if(l.length===1)location.hash=l[0].id};
 $('up').onclick=()=>$('file').click();$('file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)openFile(f)};
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f&&!$('lib').hidden)openFile(f)});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&on)stop()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(on)stop();if(mic){endLearn();say('Микрофон выключен.')}}});
 function route(){const id=decodeURIComponent(location.hash.slice(1));if(id)return open(id);open.n=(open.n||0)+1;stop();endLearn();P=null;document.body.classList.remove('pl');$('pl').hidden=true;$('lib').hidden=false;$('back').hidden=true;$('h').textContent='Классика на фортепиано';document.title='Классика на фортепиано: ноты, звук, разучивание';$('sub').textContent='Выбери пьесу, слушай и учи по нотам';list()}
 tempo(100);setHand('B');
 try{const r=await fetch('library.json');if(!r.ok)throw 0;LIB=await r.json();LIB.forEach(p=>p.k=norm(p.t+' '+p.c+' '+p.a));chips()}catch(e){$('note').textContent='Архив не загрузился. Проверь интернет и обнови страницу.'}
