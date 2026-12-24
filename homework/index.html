@@ -57,6 +57,8 @@ main.play .tasks,main.play .say,main.play .hint,main.play .th,body:has(main.play
 .stars{font-size:30px;letter-spacing:3px;color:var(--redt);line-height:1}
 .grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:36px;padding-block:28px 48px}
 @media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+input{font:inherit;color:inherit;width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--mut);border-radius:8px;background:var(--bg);font-size:16px}
+.send{display:grid;gap:12px;align-content:start}.wrap.send{padding-block:26px 44px}main.play .send{display:none}.send label{max-width:360px}.chips button[aria-pressed=true]{border:2px solid var(--redt)}.note{background:var(--soft);border-radius:10px;padding:12px 16px}
 form,.rep{display:grid;gap:14px;align-content:start}
 label{display:grid;gap:5px;font-weight:500}select,textarea{width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--mut);border-radius:8px;background:var(--bg);font-size:16px}
 .big{font:600 clamp(44px,7vw,68px)/1 Unbounded,sans-serif}
@@ -82,15 +84,18 @@ const G={
  read:{t:'Нота и клавиша',th:'Чем выше нота на линейках, тем правее клавиша. До первой октавы стоит на своей маленькой линейке внизу.',rule:'60 секунд. Увидел ноту — нажми клавишу. Цель — 15 верных.',lo:60,hi:72,lit:FIVE,n:seq(FIVE.map(m=>[m,1])),hide:1},
  ode:{t:'Ода к радости',th:'Первая фраза мелодии Бетховена. Все ноты под пятью пальцами правой руки, рука не двигается.',rule:'Сначала выучи по кусочкам, потом сыграй в темпе.',lo:60,hi:72,lit:FIVE,n:ODE}
 };
+const rid=()=>Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>b.toString(36).padStart(2,'0')).join('');
 const seed=()=>({v:'s',cur:1,sel:1,id:4,d:{g:'hold',goal:80,tempo:60,note:''},tasks:[
- {id:1,g:'find',goal:80,tempo:60,note:'Не считай клавиши, смотри на пары чёрных.',mark:'',com:'',learn:0,tries:[{s:60,ex:1,bad:{'До слева':1,'До справа':3}},{s:90,ex:1,bad:{'До справа':1}}]},
- {id:2,g:'echo',goal:75,tempo:60,note:'',mark:'',com:'',learn:0,tries:[]},
- {id:3,g:'ode',goal:80,tempo:60,note:'Следи за вторым тактом, там спешим.',mark:'',com:'',learn:0,tries:[]}]});
+ {id:1,uid:'demo1',g:'find',goal:80,tempo:60,note:'Не считай клавиши, смотри на пары чёрных.',mark:'',com:'',learn:0,tries:[{s:60,ex:1,bad:{'До слева':1,'До справа':3}},{s:90,ex:1,bad:{'До справа':1}}]},
+ {id:2,uid:'demo2',g:'echo',goal:75,tempo:60,note:'',mark:'',com:'',learn:0,tries:[]},
+ {id:3,uid:'demo3',g:'ode',goal:80,tempo:60,note:'Следи за вторым тактом, там спешим.',mark:'',com:'',learn:0,tries:[]}]});
 let S,R=null,RV=null,lo=60,hi=72,states={},last=null,names=true;
 const save=()=>{try{localStorage.setItem('pianoHW1',JSON.stringify(S))}catch(e){}};
 const task=()=>S.tasks.find(t=>t.id===S.cur),best=t=>t.tries.length?Math.max(...t.tries.map(x=>x.s)):null;
+/* чей отчёт смотрит преподаватель: S.who — код ученика, пусто — это устройство */
+const rec=t=>S.who?((t.by=t.by||{})[S.who]=t.by[S.who]||{tries:[],learn:0,mark:'',com:''}):t,isDemo=t=>/^demo/.test(t.uid);
 const stars=s=>{const n=s>=90?3:s>=70?2:s>=50?1:0;return '★'.repeat(n)+'☆'.repeat(3-n)};
-const status=t=>t.mark==='ok'?'Принято':t.mark==='re'?'Сыграть ещё':best(t)===null?'Не начато':best(t)>=t.goal?'Цель взята, '+best(t)+'%':'Лучший '+best(t)+'% из '+t.goal+'%';
+const status=(t,r=t)=>(isDemo(t)?'Пример · ':'')+(r.mark==='ok'?'Принято':r.mark==='re'?'Сыграть ещё':best(r)===null?'Не начато':best(r)>=t.goal?'Цель взята, '+best(r)+'%':'Лучший '+best(r)+'% из '+t.goal+'%');
 
 /* звук */
 let ac;const voices={};
@@ -165,8 +170,8 @@ const miss=(k)=>{R.bad[k]=(R.bad[k]||0)+1};
 const finish=(s,x={})=>{const t=task(),n=Object.values(R.bad).reduce((a,b)=>a+b,0),r={boom:n>3||R.err>3,s:Math.round(Math.max(0,Math.min(100,s))),bad:R.bad,...x};halt();t.tries.push(r);t.tries=t.tries.slice(-20);if(t.mark==='re')t.mark='';last=r;save();
  if(r.s>=t.goal&&!r.boom&&!r.tips?.length)say('bravo');if(r.tips?.length){RV={r,i:0};$('#app').classList.add('play');hud('');tabs();return review()}wrap(r)};
 const wrap=r=>{const t=task(),x=r;RV=null;hud('');$('#app').classList.remove('play');if(r.boom){r.boom=false;$('#ctl').innerHTML='';return stopAll(()=>{wrap({...r,again:1})})}anger(0);msg(r.s>=t.goal?'Браво! Цель взята':r.again?'Давай заново, спокойно и медленно':'Ещё чуть-чуть, и получится');mood(r.s>=t.goal||r.again?'yes':'no');hud('');controls();tabs();
- $('#res').innerHTML=`<div class="row"><span class="stars" aria-label="Звёзды">${stars(r.s)}</span><b>${r.s}%</b><span class="mut">цель ${t.goal}%</span></div><p>${advice(r)}</p>${x.weak!=null?`<div><button id="weak" data-a="learn" data-from="${x.weak}">Повторить слабое место: ${PLAN[x.weak][3].toLowerCase()}</button></div>`:''}`};
-const advice=r=>{const w=Object.entries(r.bad||{}).sort((a,b)=>b[1]-a[1])[0];const o=[];if(w)o.push(`Чаще всего путаешь: ${esc(w[0])}.`);if(r.ear){if(r.tips.length)o.push('Исправь эти места и сыграй мне ещё раз.')}else if((r.early||0)>(r.late||0)&&r.early>1)o.push('Ты спешишь: слушай щелчок.');if(!r.ear&&(r.late||0)>(r.early||0)&&r.late>1)o.push('Ты опаздываешь: готовь палец заранее.');if(r.dur>1)o.push('Следи, сколько держишь ноту.');return o.join(' ')||(r.s>=90?'Чисто. Результат ушёл в отчёт преподавателю.':'Результат ушёл в отчёт преподавателю.')};
+ $('#res').innerHTML=`<div class="row"><span class="stars" aria-label="Звёзды">${stars(r.s)}</span><b>${r.s}%</b><span class="mut">цель ${t.goal}%</span></div><p>${advice(r)}</p><div><button data-a="tosend">Отправить преподавателю</button></div>${x.weak!=null?`<div><button id="weak" data-a="learn" data-from="${x.weak}">Повторить слабое место: ${PLAN[x.weak][3].toLowerCase()}</button></div>`:''}`};
+const advice=r=>{const w=Object.entries(r.bad||{}).sort((a,b)=>b[1]-a[1])[0];const o=[];if(w)o.push(`Чаще всего путаешь: ${esc(w[0])}.`);if(r.ear){if(r.tips.length)o.push('Исправь эти места и сыграй мне ещё раз.')}else if((r.early||0)>(r.late||0)&&r.early>1)o.push('Ты спешишь: слушай щелчок.');if(!r.ear&&(r.late||0)>(r.early||0)&&r.late>1)o.push('Ты опаздываешь: готовь палец заранее.');if(r.dur>1)o.push('Следи, сколько держишь ноту.');return o.join(' ')||(r.s>=90?'Чисто! Теперь отправь результат преподавателю.':'Когда будешь доволен, отправь результат преподавателю.')};
 const play={
  find(){const P={48:'До слева',60:'До посередине',72:'До справа'},K=[48,60,72];let i=0,ok=0,c;begin({on(m){if(!c)return;const g=m===c;flash(m,g?'good':'bad');if(g)ok++;else{miss(P[c]);keyEl(c)?.classList.add('good');const q=c;setTimeout(()=>keyEl(q)?.classList.remove('good'),500)}i++;c=0;hud(`${ok} верно из ${i}`);after(next,g?350:800)}});
   let p=0;const next=()=>{if(i>=10||R.err>3)return finish(ok*10);do c=K[Math.random()*3|0];while(c===p);p=c;msg('Нажми: '+P[c])};next()},
@@ -251,7 +256,8 @@ const student=()=>{if(!task()&&S.tasks[0])S.cur=S.tasks[0].id;const t=task();
  $('#app').innerHTML=`<div class="wrap"><div class="tasks" id="tasks"></div><div class="game"><div class="top"><h2>${g.t}</h2><span id="hud" class="mut">Цель ${t.goal}%${g.n&&t.g!=='read'?' · темп '+t.tempo:''}</span></div>
  ${t.com?`<p class="say"><b>${t.mark==='ok'?'Принято':'Преподаватель'}:</b> ${esc(t.com)}</p>`:t.note?`<p class="say"><b>Преподаватель:</b> ${esc(t.note)}</p>`:''}
  <p class="th mut">${g.rule}</p><div id="res"></div><div class="row" id="ctl"></div>${g.n?'<svg id="staff" role="img" aria-label="Ноты задания"></svg>':''}</div></div>
- <div class="house"><div class="wrap" id="walkway"><div class="bub" id="msg" role="status">${g.th}</div><div class="stage"><button id="bot" data-k="tip" aria-label="Бетховен, дать подсказку"></button></div><div class="keys"></div><div class="row hint"><button id="chr" data-a="char"></button><button id="vox" data-a="mute"></button></div><p class="hint">Нажми на Бетховена, и он даст совет. Играй мышкой, пальцем или клавишами компьютера A S D F G H J K.<br>Звук: Salamander Grand Piano, Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/" style="color:inherit">CC BY 3.0</a>, записи укорочены.<br>Голова: портрет Й. К. Штилера, 1820, общественное достояние.</p></div></div>`;
+ <div class="house"><div class="wrap" id="walkway"><div class="bub" id="msg" role="status">${g.th}</div><div class="stage"><button id="bot" data-k="tip" aria-label="Бетховен, дать подсказку"></button></div><div class="keys"></div><div class="row hint"><button id="chr" data-a="char"></button><button id="vox" data-a="mute"></button></div><p class="hint">Нажми на Бетховена, и он даст совет. Играй мышкой, пальцем или клавишами компьютера A S D F G H J K.<br>Звук: Salamander Grand Piano, Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/" style="color:inherit">CC BY 3.0</a>, записи укорочены.<br>Голова: портрет Й. К. Штилера, 1820, общественное достояние.</p></div></div>
+ <section class="wrap send" id="send"><h2>Отправить преподавателю</h2><p class="mut">Получится ссылка с твоими результатами. Перешли её в мессенджере.</p><label>Как тебя зовут<input id="sname" maxlength="40" autocomplete="off" value="${esc(S.name||'')}" placeholder="Только имя"></label><div><button class="main" data-a="mkres">Сделать ссылку с результатом</button></div><div id="link" class="send"></div></section>`;
  tabs();drawKeys();seat();lastX=null;anger(0);lit(g.lit);run(g.lit[1]||60);controls();if(g.n){drawStaff(g.n);ro.disconnect();ro.observe($('#staff'))}};
 const teacher=()=>{const d=S.d;if(!S.tasks.some(t=>t.id===S.sel))S.sel=S.tasks[0]?.id;
  $('#app').innerHTML=`<div class="wrap grid"><form id="f"><h2>Задать игру</h2>
@@ -259,27 +265,57 @@ const teacher=()=>{const d=S.d;if(!S.tasks.some(t=>t.id===S.sel))S.sel=S.tasks[0
  <label>Цель<select id="fgoal">${opt([[60,'60%, знакомство'],[80,'80%, уверенно'],[90,'90%, чисто']],d.goal)}</select></label>
  <label>Темп, ударов в минуту<select id="ftempo">${opt([[50,50],[60,60],[80,80],[100,100]],d.tempo)}</select><span class="mut" style="font-weight:400;font-size:14px">Для «Держи ноту» и «Оды к радости»</span></label>
  <label>Что сказать ученику<textarea id="fnote" rows="3" placeholder="Например: не спеши во втором такте">${esc(d.note)}</textarea></label>
- <button class="main" id="add">Задать ученику</button></form>
- <div class="rep"><h2>Как прошла домашка</h2><div class="list" id="lst"></div><div class="rep" id="rep"></div></div></div>`;report()};
-const report=()=>{$('#lst').innerHTML=S.tasks.map(t=>`<button id="l${t.id}" data-sel="${t.id}" aria-pressed="${t.id===S.sel}"><span>${G[t.g].t}</span><span class="mut">${status(t)}</span></button>`).join('')||'<p>Заданий нет.</p>';
- const t=S.tasks.find(x=>x.id===S.sel);if(!t){$('#rep').innerHTML='';return}const r=t.tries.at(-1);
+ <button class="main" id="add">Добавить задание</button><div class="send" id="tsend"></div></form>
+ <div class="rep"><h2>Как прошла домашка</h2><div class="row chips" id="who"></div><div class="list" id="lst"></div><div class="rep" id="rep"></div></div></div>`;report()};
+const report=()=>{const st=Object.entries(S.st||{});if(!S.st?.[S.who])S.who='';
+ $('#who').innerHTML=st.length?[['',{name:'Это устройство'}],...st].map(([k,x])=>`<button data-who="${esc(k)}" aria-pressed="${k===S.who}">${esc(x.name)}</button>`).join(''):'<p class="mut">Здесь пока игра с этого устройства. Когда ученик пришлёт ссылку с результатом, открой её, и он появится тут.</p>';
+ const nm1=S.who?S.st[S.who].name:'';$('#tsend').innerHTML=`<h2>Отправить ученику</h2><p class="mut">${nm1?'Ссылка для ученика «'+esc(nm1)+'»: все задания, отметки и комментарии.':'Одна ссылка на все задания из списка, кроме примеров. Её можно послать нескольким ученикам.'}</p><div><button type="button" class="main" data-a="mktask">Сделать ссылку с заданиями</button></div><div id="link" class="send"></div>`;
+ const ls=S.tasks.filter(t=>!S.who||!isDemo(t));if(!ls.some(t=>t.id===S.sel))S.sel=ls[0]?.id;
+ $('#lst').innerHTML=ls.map(t=>`<button id="l${t.id}" data-sel="${t.id}" aria-pressed="${t.id===S.sel}"><span>${G[t.g].t}</span><span class="mut">${status(t,rec(t))}</span></button>`).join('')||'<p>Заданий нет.</p>';
+ const t=S.tasks.find(x=>x.id===S.sel);if(!t){$('#rep').innerHTML='';return}const q=rec(t),r=q.tries.at(-1);
  const bars=o=>{const m=Math.max(1,...o.map(x=>x[1]));return o.map(([k,v])=>`<div class="bar"><span>${esc(k)}</span><i style="width:${v/m*100}%"></i><b>${v}</b></div>`).join('')};
  const bad=r?Object.entries(r.bad||{}).sort((a,b)=>b[1]-a[1]):[],tm=r&&'early' in r?[[r.ear?'Короче нужного':'Рано',r.early],[r.ear?'Дольше нужного':'Поздно',r.late],...(t.g==='hold'&&!r.ear?[['Не додержал или передержал',r.dur]]:[])]:[];
- $('#rep').innerHTML=(r?`<div class="row"><span class="big">${r.s}%</span><div>последняя попытка<br><span class="mut">лучшая ${best(t)}%, цель ${t.goal}%${r.ex?' · пример данных':''}</span></div></div>
+ $('#rep').innerHTML=(r?`<div class="row"><span class="big">${r.s}%</span><div>последняя попытка<br><span class="mut">лучшая ${best(q)}%, цель ${t.goal}%${r.ex?' · пример данных':''}</span></div></div>
  ${bad.length?'<h3>Где ошибается</h3>'+bars(bad):'<p>Неверных нот в последней попытке нет.</p>'}${tm.length?'<h3>Ритм</h3>'+bars(tm):''}
- ${r.tips?.length?'<h3>Что услышал Бетховен</h3><ul style="margin:0;padding-left:20px">'+r.tips.map(x=>`<li>Нота ${x.i+1}. ${esc(x.t)}</li>`).join('')+'</ul>':''}${r.bpm?`<p class="mut">Темп ученика: около ${r.bpm} ударов в минуту.</p>`:''}<h3>Попытки</h3><div class="hist">${t.tries.slice(-12).map(x=>`<span style="height:${Math.max(24,x.s)}%">${x.s}</span>`).join('')}</div>`:`<p>Ученик ещё не играл${t.learn?', но выучил мелодию по кусочкам: '+t.learn+' раз':''}.</p>`)+
- `<label>Комментарий ученику<textarea id="com" rows="2">${esc(t.com)}</textarea></label><div class="row"><button class="main" id="mok" data-mark="ok">Принять</button><button id="mre" data-mark="re">Сыграть ещё</button><button id="del" data-a="del">Убрать задание</button></div><p id="saved" role="status" class="mut"></p>`};
+ ${r.tips?.length?'<h3>Что услышал Бетховен</h3><ul style="margin:0;padding-left:20px">'+r.tips.map(x=>`<li>Нота ${x.i+1}. ${esc(x.t)}</li>`).join('')+'</ul>':''}${r.bpm?`<p class="mut">Темп ученика: около ${r.bpm} ударов в минуту.</p>`:''}<h3>Попытки</h3><div class="hist">${q.tries.slice(-12).map(x=>`<span style="height:${Math.max(24,x.s)}%">${x.s}</span>`).join('')}</div>`:`<p>Ученик ещё не играл${q.learn?', но прошёл разучивание по кусочкам, раз: '+q.learn:''}.</p>`)+
+ `<label>Комментарий ученику<textarea id="com" rows="2">${esc(q.com)}</textarea></label><div class="row"><button class="main" id="mok" data-mark="ok">Принять</button><button id="mre" data-mark="re">Сыграть ещё</button><button id="del" data-a="del">Убрать задание</button></div><p id="saved" role="status" class="mut"></p>`};
 
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset;
  if(k.m){if(e.detail===0){on(+k.m);setTimeout(()=>off(+k.m),300)}return}
- if(k.view){S.v=k.view;render()}else if(k.task){S.cur=+k.task;render()}else if(k.sel){S.sel=+k.sel;save();report()}
- else if(k.mark){const t=S.tasks.find(x=>x.id===S.sel);t.mark=k.mark;save();report();$('#saved').textContent='Ученик увидит это в своём задании.'}
+ if(k.who!=null){S.who=k.who;save();report()}else if(k.a==='mktask')mkTask();else if(k.a==='mkres')mkRes();else if(k.a==='copy')copyLink();else if(k.a==='share')navigator.share({text:$('#lnk').dataset.t,url:$('#lnk').value}).catch(()=>{});else if(k.a==='tosend')$('#send').scrollIntoView({block:'start'});else if(k.view){S.v=k.view;render()}else if(k.task){S.cur=+k.task;render()}else if(k.sel){S.sel=+k.sel;save();report()}
+ else if(k.mark){const t=S.tasks.find(x=>x.id===S.sel);rec(t).mark=k.mark;save();report();$('#saved').textContent=S.who?'Сохранено. Сделай ссылку, чтобы ученик это увидел.':'Сохранено на этом устройстве.'}
  else if(k.a==='go')start();else if(k.a==='learn')play.learn(+k.from||0);else if(k.a==='char'){S.char=kind()?'evil':'kind';save();anger(0);persona();say(kind()?'bravo':'stop');stopPose(1);msg(kind()?'Хорошо, буду терпеливым':'Никаких поблажек!')}else if(k.a==='mute'){S.mute=!S.mute;save();persona();if(!S.mute)say('stop')}else if(k.a==='listen')listen();else if(k.a==='done')R?.done?.();else if(k.a==='next'){if(++RV.i<RV.r.tips.length)review();else{lit([]);const r=RV.r;drawStaff(G[task().g].n);wrap(r)}}else if(k.a==='how')how();else if(k.a==='skip')R?.skip?.();else if(k.k==='tip'){if(!R&&!RV){msg(TIPS[tipN++%TIPS.length]);mood('yes');run([60,64,67,71][tipN%4])}}else if(k.a==='demo')demo();
  else if(k.a==='stop'){halt();states={};const g=G[task().g];if(g.n)drawStaff(g.n);msg('Остановлено');hud('');controls()}
  else if(k.a==='names'){names=!names;drawKeys();if(!R)lit(G[task().g].lit);controls()}
  else if(k.a==='del'){S.tasks=S.tasks.filter(x=>x.id!==S.sel);render()}});
-document.addEventListener('input',e=>{const i=e.target.id,v=e.target.value;if(i==='com'){const t=S.tasks.find(x=>x.id===S.sel);t.com=v}else if(i==='fnote')S.d.note=v;else if(i==='fg')S.d.g=v;else if(i==='fgoal')S.d.goal=+v;else if(i==='ftempo')S.d.tempo=+v;save()});
-document.addEventListener('submit',e=>{e.preventDefault();const id=S.id++;S.tasks.push({id,g:S.d.g,goal:S.d.goal,tempo:S.d.tempo,note:S.d.note.trim(),mark:'',com:'',learn:0,tries:[]});S.sel=S.cur=id;S.d.note='';render()});
-const boot=d=>{let s=d&&d.tasks?d:null;if(!s)try{s=JSON.parse(localStorage.getItem('pianoHW1'))}catch(e){}S=s&&s.tasks?s:seed();if(!d?.tasks&&!s)S.cur=3;render()};
+document.addEventListener('input',e=>{const i=e.target.id,v=e.target.value;if(i==='com'){const t=S.tasks.find(x=>x.id===S.sel);rec(t).com=v}else if(i==='sname')S.name=v;else if(i==='fnote')S.d.note=v;else if(i==='fg')S.d.g=v;else if(i==='fgoal')S.d.goal=+v;else if(i==='ftempo')S.d.tempo=+v;save()});
+document.addEventListener('submit',e=>{e.preventDefault();const id=S.id++;S.tasks.push({id,uid:rid(),g:S.d.g,goal:S.d.goal,tempo:S.d.tempo,note:S.d.note.trim(),mark:'',com:'',learn:0,tries:[]});S.sel=S.cur=id;S.d.note='';render()});
+/* обмен ссылками: данные лежат после # и на сервер не уходят. #t= задания, #r= результаты */
+const b64=u=>{let s='';for(const c of u)s+=String.fromCharCode(c);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},unb=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+const pipe=async(u,T)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new T('deflate-raw'))).arrayBuffer());
+const pack=async o=>{const u=new TextEncoder().encode(JSON.stringify(o));try{return'z'+b64(await pipe(u,CompressionStream))}catch(e){return'j'+b64(u)}};
+const unpack=async s=>{if(s.length>30000)throw 0;let u=unb(s.slice(1));if(s[0]==='z')u=await pipe(u,DecompressionStream);return JSON.parse(new TextDecoder().decode(u))};
+const showLink=async(k,o,t)=>{const url=location.href.split('#')[0]+'#'+k+'='+await pack(o),el=$('#link');if(!el)return;el.innerHTML=`<label style="max-width:none">${t}<input id="lnk" readonly></label><div class="row"><button type="button" class="main" data-a="copy">Скопировать</button>${navigator.share?'<button type="button" data-a="share">Переслать</button>':''}<span id="cp" role="status" class="mut"></span></div>`;$('#lnk').value=url;$('#lnk').dataset.t=t};
+const copyLink=async()=>{const i=$('#lnk');try{await navigator.clipboard.writeText(i.value)}catch(e){i.select();document.execCommand('copy')}$('#cp').textContent='Скопировано'};
+const warn=t=>{$('#link').innerHTML=`<p class="note" role="alert">${t}</p>`};
+const mkTask=()=>{const l=S.tasks.filter(t=>!isDemo(t));if(!l.length)return warn('Сначала добавь хотя бы одно задание. Примеры ученику не отправляются.');
+ showLink('t',{v:1,to:S.who||'',l:l.map(t=>{const q=S.who?rec(t):{};return[t.uid,t.g,t.goal,t.tempo,t.note,q.mark||'',q.com||'']})},'Ссылка с заданиями')};
+const mkRes=()=>{const n=(S.name||'').trim(),l=S.tasks.filter(t=>!isDemo(t)&&(t.tries.length||t.learn));if(!n){warn('Напиши имя, чтобы преподаватель понял, кто играл.');$('#sname').focus();return}
+ if(!l.length)return warn(S.tasks.some(t=>!isDemo(t))?'Сначала сыграй хотя бы одно задание.':'Это примеры. Открой ссылку с заданиями от преподавателя.');
+ showLink('r',{v:1,id:S.sid,n,at:Date.now(),l:l.map(t=>[t.uid,t.g,t.goal,t.tempo,t.learn,t.tries.slice(-12).map((x,i,a)=>i<a.length-1?{s:x.s}:x)])},'Ссылка с результатом')};
+/* чужой ссылке не верим: всё приводим к ожидаемому виду */
+const num=(v,a,b,d=a)=>Number.isFinite(+v)?Math.min(b,Math.max(a,Math.round(+v))):d,str=(v,n)=>String(v??'').slice(0,n),key=v=>/^[a-z0-9]{4,24}$/.test(v)?v:null;
+const cleanTry=x=>{const r={s:num(x?.s,0,100),bad:{}};Object.entries(x?.bad||{}).slice(0,12).forEach(([k,v])=>r.bad[str(k,20)]=num(v,0,99));
+ if(x?.early!=null){r.early=num(x.early,0,99);r.late=num(x.late,0,99);r.dur=num(x.dur,0,99)}if(x?.ear)r.ear=1;if(x?.bpm)r.bpm=num(x.bpm,1,400);if(Array.isArray(x?.tips))r.tips=x.tips.slice(0,5).map(p=>({i:num(p?.i,0,99),t:str(p?.t,160)}));return r};
+const addTask=(uid,g,goal,tempo,note='')=>{if(!key(uid)||!Object.hasOwn(G,g))return null;let t=S.tasks.find(x=>x.uid===uid);if(!t){t={id:S.id++,uid,g,mark:'',com:'',learn:0,tries:[],note:''};S.tasks.push(t)}t.goal=num(goal,1,100,80);t.tempo=num(tempo,30,200,60);if(note!==null)t.note=str(note,400);return t};
+const takeTasks=o=>{const l=o.l.slice(0,40),got=[];S.tasks=S.tasks.filter(t=>!isDemo(t)||t.tries.some(x=>!x.ex));for(const [u,g,go,te,no,mk,co] of l){const t=addTask(u,g,go,te,no);if(!t)continue;got.push(t);if(o.to&&o.to===S.sid){t.mark=mk==='ok'||mk==='re'?mk:'';t.com=str(co,400)}}
+ if(!got.length)throw 0;S.v='s';S.cur=(got.find(t=>t.mark!=='ok'&&!t.tries.length)||got[0]).id;return'Задания от преподавателя получены: '+got.length};
+const takeRes=o=>{const id=key(o.id);if(!id)throw 0;S.st=S.st||{};const old=Object.hasOwn(S.st,id)&&S.st[id],nm2=str(o.n,40).trim()||'Ученик',at=num(o.at,0,Date.now()+864e5);S.v='t';S.who=id;if(old&&old.at>at)return'Это старая ссылка, у тебя уже есть результаты новее';
+ let c=0;for(const [u,g,go,te,le,tr] of o.l.slice(0,40)){const had=S.tasks.find(x=>x.uid===u),t=had||addTask(u,g,go,te,null);if(!t)continue;t.by=t.by||{};const b=t.by[id]||{mark:'',com:''},n=(Array.isArray(tr)?tr:[]).slice(-12).map(cleanTry);t.by[id]={...b,learn:num(le,0,999),tries:n};S.sel=t.id;c++}
+ if(!c)throw 0;S.st[id]={name:nm2,at};return'Результаты получены: '+nm2};
+const fromLink=async()=>{const m=/^#([tr])=([zj][\w-]+)$/.exec(location.hash);if(!m)return;let t;const keep=JSON.stringify(S);try{const o=await unpack(m[2]);if(o?.v!==1||!Array.isArray(o.l))throw 0;t=m[1]==='t'?takeTasks(o):takeRes(o)}catch(e){S=JSON.parse(keep);t='Ссылка повреждена. Попроси прислать её ещё раз целиком'}
+ history.replaceState(null,'',location.pathname+location.search);render();$('#app').insertAdjacentHTML('afterbegin',`<div class="wrap" style="padding-top:16px"><p class="note" id="got" role="status"><b>${esc(t)}</b></p></div>`);scrollTo(0,0)};
+addEventListener('hashchange',fromLink);
+const boot=d=>{let s=d&&d.tasks?d:null;if(!s)try{s=JSON.parse(localStorage.getItem('pianoHW1'))}catch(e){}S=s&&s.tasks?s:seed();if(!d?.tasks&&!s)S.cur=3;S.sid=S.sid||rid();S.who=S.who||'';S.tasks.forEach(t=>{t.uid=t.uid||(t.id<4&&['','find','echo','ode'][t.id]===t.g?'demo'+t.id:rid())});render();fromLink()};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S);hot?.ready?hot.ready(boot):boot(hot?.data??{});
 }</script></body></html>
