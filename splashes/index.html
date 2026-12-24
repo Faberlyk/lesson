@@ -2,22 +2,22 @@
 <html lang="ru"><head><meta charset="utf-8"><title>Брызги прибоя: урок</title>
 <meta name="claude:search" content="Урок фортепиано по пьесе «Брызги прибоя»: ноты на двух станах с подписанными нотами и пальцами, звук настоящего рояля, педаль и акценты. Можно выбрать кусок, темп, руку и спрятать подсказки.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#fff;--ink:#0f1b22;--sea:#fff3c4;--l:#0b6fc0;--r:#c94a00;--mut:#5a6b74;--hit:#ffc800;--bar:#fff}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111516);--ink:light-dark(#15191a,#eef1f0);--sea:light-dark(#e3f0eb,#17352b);--l:light-dark(#0b5cad,#83bcf7);--r:light-dark(#b34200,#ffa56b);--mut:light-dark(#566163,#a5b0ae);--hit:light-dark(#a5ddc6,#2a6b54);--bar:var(--bg);--y:light-dark(#0b5f47,#63cfa8)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Golos Text",sans-serif;overflow-x:clip}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-header{background:linear-gradient(#ffd84a,#ffeb9b);padding:14px 16px}
+header{background:var(--bg);padding:14px 16px}
 .w{max-width:1100px;margin:0 auto}
-h1{font:700 clamp(30px,7vw,46px)/1.05 Nunito,sans-serif;margin:0}
-header p{margin:6px 0 0;color:#4d4a2c}
-button{font:inherit;min-height:44px;padding:8px 14px;border-radius:16px;border:2px solid #e4eaed;font-weight:800;background:var(--bg);color:var(--ink);cursor:pointer}
-button[aria-pressed=true]{background:var(--sea);border-color:var(--hit)}
+h1{font:700 clamp(30px,7vw,46px)/1.05 "Golos Text",sans-serif;margin:0}
+header p{margin:6px 0 0;color:var(--mut)}
+button{font:inherit;min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid light-dark(#d5dbda,#343d3d);font-weight:600;background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--sea);border-color:var(--y)}
 :focus-visible{outline:3px solid var(--hit);outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 #ctl{position:sticky;top:0;z-index:2;background:var(--bar);padding:10px 16px}
-#ctl .row{gap:6px;flex-wrap:nowrap}#ctl button{padding:6px 9px;font-size:15px;line-height:1.15}#play{background:var(--hit);border-color:var(--hit);font-weight:700;min-width:84px}
+#ctl .row{gap:6px;flex-wrap:nowrap}#ctl button{padding:6px 9px;font-size:15px;line-height:1.15}#play{background:var(--y);border-color:var(--y);color:light-dark(#fff,#06261b);font-weight:700;min-width:84px}
 main{padding:8px 16px 40px}
 #sc{color:var(--ink);margin-top:4px}
 #sc svg{display:block;width:100%;scroll-margin-top:66px}
