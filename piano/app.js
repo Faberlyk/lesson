@@ -212,7 +212,7 @@ const wipe=()=>{for(const k of K.values()){k.classList.remove('L','R','nL','nR')
 
 /* ---------- полоски вместо нот ---------- */
 /* SIDE: показывать ли полоски, когда телефон лежит боком */
-const SIDE=false,low=matchMedia('(max-height:520px)');let fallOn=false,Q=null;
+const SIDE=true,low=matchMedia('(max-height:520px)');let fallOn=false,Q=null;
 const F=strips({box:$('fl'),rect:()=>[...K].map(([m,k])=>[m,k.getBoundingClientRect(),k.className.includes('bk')]),data(){if(!P?.bars)return null;if(Q)return{live:true,a:Q.a,now:Q.now};
  const a=[];if(L){L.s.forEach((g,i)=>{for(const n of g)a.push({m:n.m,h:n.h,f:n.f,nm:n.nm,t:n.t,e:n.pe,er:n.er&&i===L.i,ok:i<L.i||i===L.i&&!L.need?.has(n.m),now:i===L.i})});return{a,now:L.s[L.i]?.[0].t??0}}
  for(const n of P.all)if(n.bar>=P.a&&n.bar<=P.b&&(hand==='B'||n.h===hand))a.push({m:n.m,h:n.h,f:n.f,nm:n.nm,t:n.t,e:n.pe});return{a,now:a[0]?.t??0}}});
