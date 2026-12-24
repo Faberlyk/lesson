@@ -1,4 +1,4 @@
-import{hear,Onset}from'./ear.js';import{lessons,toward,where,total}from'./learn.js';import{score as pdfScore,keyboard,give}from'./pdf.js';import{homework,bars as tBars,hand as tHand}from'./hw.js';
+import{hear,Onset,Tune}from'./ear.js';import{lessons,toward,where,total}from'./learn.js';import{score as pdfScore,keyboard,give}from'./pdf.js';import{homework,bars as tBars,hand as tHand}from'./hw.js';
 const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const RU={c:'до',d:'ре',e:'ми',f:'фа',g:'соль',a:'ля',b:'си'},ACC={s:'♯',f:'♭',x:'𝄪',ss:'𝄪',ff:'𝄫',n:''},PC={c:0,d:2,e:4,f:5,g:7,a:9,b:11},isB=m=>[1,3,6,8,10].includes(m%12);
 const smooth=()=>matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return null}};
@@ -265,7 +265,9 @@ function hit(m,src){const g=L.s[L.i],k=K.get(m);if(!L.need.has(m)){if(!g.some(n=
   if(er)return prep(),L&&want(`Ошибок: ${er} (${log.slice(0,2).map(x=>`такт ${x[0]}: ${x[2]} вместо ${x[1]}`).join(', ')}${log.length>2?' и ещё':''}). Повтор не считаем. `);if(++L.rep<REP)return prep(),L&&want('Чисто! '+pc);if(isTask()){const full=hand===T.h;if(full)party();if(full&&!T.done)H.mark(T,1,1);taskBar();endLearn();return say(full?'Задание выполнено: три раза чисто. Отмечено в домашке.':'Чисто! Теперь сыграй так, как задано: '+tHand(T)+'.')}const both=hand==='B'||!P.all.some(n=>n.bar>=P.a&&n.bar<=P.b&&n.h!==hand);if(both){learn1(P.id,P.a,P.b);$('secs').children[cur].classList.add('ok')}party();if(cur+1<P.sec.length-(T?1:0)){const c=cur+1;L.rep=0;const l=L;fragment(c);L=l;keys();prep();if(L)want(both?'Отрывок выучен, идём дальше.':'Отрывок одной рукой готов, идём дальше.')}else{endLearn();say('Пьеса пройдена до конца! Послушай её целиком.')}};src?go():setTimeout(go,140)}
 
 /* ---------- микрофон: слушает настоящее пианино и поправляет ---------- */
-let mic=null,mute=0;const micUI=v=>{$('mic').setAttribute('aria-pressed',v);$('mic').style.setProperty('--lv',0);N.micState(v)};
+let mic=null,mute=0;const tune=new Tune(+store('pianoTune')||0);
+/* раз за удар смотрим, насколько пианино выше или ниже нормы. true: это расстроенный инструмент, а не ошибка ученика */
+const retune=(e,h,dt)=>{if(h.off==null)return false;if(dt>=.2&&!e.ad){e.ad=1;if(tune.add(h.off)){e.n=0;store('pianoTune',tune.v);return true}}return tune.n<3&&!h.ok.length&&Math.abs(h.off-tune.v)>38};const micUI=v=>{$('mic').setAttribute('aria-pressed',v);$('mic').style.setProperty('--lv',0);N.micState(v)};
 function micOff(){if(!mic)return;clearInterval(mic.iv);mic.st.getTracks().forEach(t=>t.stop());try{mic.src.disconnect();if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}mic=null;micUI(false)}
 const fail=t=>{say(t,true);return t};let useMic=store('pianoMic')!==false,midiOn=false;
 /* одна кнопка «Играть»: слушаем пианино, а если нельзя, играем по экрану */
@@ -280,8 +282,8 @@ function listen(){if(!mic)return;const now=ac.currentTime;mic.Q.getFloatFrequenc
  if(now<mute){mic.e=null;return}if(beat){mic.e={t:now-.025,i:L.i,l:L,b:null,c:0,n:0};mic.heard=now}
  else if(now-mic.heard>9){mic.heard=now;say('Плохо слышно. Положи телефон ближе к струнам или динамику пианино. Жду: '+L.s[L.i].map(n=>n.nm).join(', ')+'.')}
  const e=mic.e;if(!e)return;const dt=now-e.t,g=L.s[L.i];if(e.l!==L||e.i!==L.i||dt>.6){mic.e=null;return}if(dt<(g.length>1?.15:.1)||e.n++%2)return;
- mic.A.getFloatTimeDomainData(mic.x);const sr=ac.sampleRate,len=Math.round(dt*sr),w=[...new Set(g.map(n=>n.m))],h=hear(mic.x,mic.x.length-len,len,sr,w);mic.lag=dt;
- for(const m of h.ok)if(L&&L.need.has(m)){hit(m,'mic');if(!L||L.i!==e.i||L!==e.l||!L.tm.length){mic&&(mic.e=null);return}}
+ mic.A.getFloatTimeDomainData(mic.x);const sr=ac.sampleRate,len=Math.round(dt*sr),w=[...new Set(g.map(n=>n.m))],h=hear(mic.x,mic.x.length-len,len,sr,w,tune.v);mic.lag=dt;if(retune(e,h,dt)){if(dt>.4)say('Подстраиваюсь под твоё пианино. Сыграй ещё раз.');return}
+ if(h.ok.length&&h.off!=null&&Math.abs(h.off-tune.v)<22)tune.good();for(const m of h.ok)if(L&&L.need.has(m)){hit(m,'mic');if(!L||L.i!==e.i||L!==e.l||!L.tm.length){mic&&(mic.e=null);return}}
  let b=h.extra;if(b==null&&!h.ok.length&&h.sure>.5&&h.best!==null){b=h.best;/* октава от ещё звенящей прошлой ноты или внутри аккорда: не придираемся */if([12,19,24].includes(Math.abs(b-g.reduce((x,n)=>Math.abs(n.m-b)%12===0?n.m:x,g[0].m)))&&(g.length>1||(L.s[L.i-1]||[]).some(n=>n.m===b)))return;/* бас телефон слышит плохо, октаву там не придираем */if(b<57&&w.some(m=>m<48&&Math.abs(m-b)===12))return}
  if(b!=null&&!w.includes(b)){if(b===e.b)e.c++;else{e.b=b;e.c=1}}
  if(e.c>=3&&dt>.24){mic.e=null;return wrong(b,'mic')}
@@ -289,7 +291,7 @@ function listen(){if(!mic)return;const now=ac.currentTime;mic.Q.getFloatFrequenc
  if(dt>.5&&h.extra==null&&g.length>2&&L.need.size===1&&h.ok.length){mic.e=null;hit([...L.need][0],'mic')}}
 /* уроки нот: ждём одну ноту, решаем по трём одинаковым ответам подряд */
 function listenNote(now,beat){const w=N.want();if(w===null||now<mute){mic.e=null;return}if(beat)mic.e={t:now-.025,w,b:null,c:0,n:0};const e=mic.e;if(!e)return;const dt=now-e.t;if(e.w!==w||dt>.6){mic.e=null;return}if(dt<.1||e.n++%2)return;
- mic.A.getFloatTimeDomainData(mic.x);const sr=ac.sampleRate,len=Math.round(dt*sr),h=hear(mic.x,mic.x.length-len,len,sr,[w]);if(h.ok.length){mic.e=null;return N.hit(w)}
+ mic.A.getFloatTimeDomainData(mic.x);const sr=ac.sampleRate,len=Math.round(dt*sr),h=hear(mic.x,mic.x.length-len,len,sr,[w],tune.v);if(retune(e,h,dt))return;if(h.ok.length){if(h.off!=null&&Math.abs(h.off-tune.v)<22)tune.good();mic.e=null;return N.hit(w)}
  if(h.sure>.5&&h.best!==null&&!(w<57&&h.best-w===12)){if(h.best===e.b)e.c++;else{e.b=h.best;e.c=1}}if(e.c>=3&&dt>.24){mic.e=null;N.hit(e.b)}}
 $('mic').onclick=()=>{if(mic){micOff();if(L){L.mic=false;want('Микрофон выключен, играй на экране.')}}else micOn()};
 /* свежая версия: перечитываем файлы мимо памяти браузера */
