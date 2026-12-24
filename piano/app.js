@@ -14,7 +14,7 @@ function chips(){const cs=[...new Set(LIB.map(p=>p.c))].sort((a,b)=>LIB.filter(p
  mk($('comp'),[['','Все'],...cs.map(c=>[c,c])],()=>comp,v=>comp=v);mk($('lev'),[[0,'Любая сложность'],[1,'Начинающим'],[2,'Попроще'],[3,'Средние'],[4,'Трудные'],[5,'Очень трудные']],()=>lev,v=>lev=v);}
 function list(){const any=$('q').value.trim(),l=found();if(!any)l.sort((a,b)=>(b.top||0)-(a.top||0)||a.l-b.l);
  const items=l.map(p=>{const li=el('li'),b=el('button');b.append(el('b','',p.t),Object.assign(el('span','lv','●'.repeat(p.l)+'○'.repeat(5-p.l)),{title:'Сложность, оценка программы'}),el('span','',p.c+(p.f?' · пальцы из издания':'')),el('span','',min(p.d)));b.onclick=()=>{location.hash=p.id};li.append(b);return li});
- if(!any&&!lev&&!comp){const li=el('li'),a=el('a');a.href='../';a.append(el('b','','Брызги прибоя'),el('span'),el('span','','М. Аарон · отдельный урок'));li.append(a);items.splice(3,0,li);
+ if(!any&&!lev&&!comp){const li=el('li'),a=el('a');a.href='../splashes/';a.append(el('b','','Брызги прибоя'),el('span'),el('span','','М. Аарон · отдельный урок'));li.append(a);items.splice(3,0,li);
   mine.slice().reverse().forEach(m=>{const li=el('li'),b=el('button'),d=el('button','del','Удалить');b.append(el('b','',m.t),el('span'),el('span','','Мои ноты'));b.onclick=()=>{location.hash=m.id};d.onclick=()=>{mine=mine.filter(x=>x!==m);store('pianoMine',mine);try{localStorage.removeItem(m.id)}catch(e){}list()};li.append(b,d);items.unshift(li)})}
  $('list').replaceChildren(...items);const tx=parseText(any);$('playtext').hidden=!tx;
  $('cnt').textContent=l.length?'Пьес: '+l.length:tx?'Похоже на ноты. Нажми «Открыть мои ноты».':'В архиве такого нет. Если у тебя есть файл MusicXML, загрузи его.';}
