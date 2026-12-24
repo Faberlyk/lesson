@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Классика на фортепиано: ноты, звук, разучивание</title>
+<meta name="theme-color" content="#3a1c0a"><title>Классика на фортепиано: ноты, звук, разучивание</title>
 <meta name="description" content="Архив классики для фортепиано. Выбери пьесу: ноты с названиями и пальцами, живой рояль и клавиатура, которая нажимается в такт.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css"></head><body>
 <header id="top"><div class="w bar"><button id="back" hidden aria-label="К списку пьес">←</button><div><h1 id="h">Классика на фортепиано</h1><p id="sub">Выбери пьесу, слушай и учи по нотам</p></div><button id="ref" aria-label="Обновить страницу" title="Обновить страницу"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20.5 4.5V11H14"/></svg></button></div></header>
 
 <main id="lib"><div class="w">
+<button id="hwgo" type="button"><b>Домашка</b><span id="hwn"></span></button>
 <form id="f"><label for="q">Название, композитор или свои ноты</label>
 <div class="row"><textarea id="q" rows="1" placeholder="Например: Лунная соната. Или: до ре ми фа соль" autocomplete="off"></textarea><button type="submit" id="playtext" hidden class="main">Открыть мои ноты</button><button type="button" id="up">Загрузить файл</button><input id="file" type="file" accept=".mxl,.xml,.musicxml,.mei,.abc,.txt" hidden></div>
 <p id="note" class="mut" role="status"></p>
@@ -16,14 +17,16 @@
 <footer><p><b>Микрофон.</b> Звук обрабатывается прямо на твоём устройстве и никуда не отправляется.</p><p><b>Пальцы.</b> Подсказывает программа. У пьес с пометкой «пальцы из издания» часть взята из старых нот. Если учитель говорит иначе, слушай учителя.</p><p><b>Ноты.</b> Шопен: Humdrum digital scores of Chopin first editions, <a href="https://github.com/pl-wnifc/humdrum-chopin-first-editions">Narodowy Instytut Fryderyka Chopina</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, переведены в MEI, темп местами изменён. Остальные: <a href="https://github.com/musetrainer/library">MuseTrainer</a>, заявлены как общественное достояние.</p><p><b>Звук.</b> Salamander Grand Piano, Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, записи укорочены и сжаты. <b>Рисует ноты</b> <a href="https://www.verovio.org">Verovio</a>, LGPL-3.0.</p></footer>
 </div></main>
 
+<main id="hw" hidden><div class="w" id="hwbox"></div></main>
 <main id="pl" hidden>
 <div id="ctl"><div class="w">
 <div class="row one"><button id="play" class="main">Прослушать</button><button id="learn" aria-pressed="false">Учить<span class="wd"> по шагам</span></button><button id="mic" aria-pressed="false" aria-label="Микрофон: слушать, как я играю" title="Слушать, как я играю"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/></svg><span class="wd">Слушать меня</span></button><span class="grp"><button data-t="35">Учу</button><button data-t="65">Увереннее</button><button data-t="100">Как в жизни</button></span></div>
 <div class="chips" id="secs"></div>
+<div id="tk" class="row" hidden><span id="tkt"></span><button id="tkd">Отметить</button></div>
 <details id="more"><summary>Темп<span class="wx"> и руки</span></summary>
 <div class="row grp2"><button data-t="35">Учу</button><button data-t="65">Увереннее</button><button data-t="100">Как в жизни</button></div>
 <label for="tempo" class="row tl">Темп<input id="tempo" type="range" min="20" max="120" step="5" value="100"><b id="tv">100%</b></label>
-<div class="row"><button data-h="B">Обе руки</button><button data-h="L"><i class="dl"></i>Левая</button><button data-h="R"><i class="dr"></i>Правая</button><button id="names">Названия нот</button><button id="fings">Пальцы</button><button id="ped">Педаль</button><button id="alive">Живая игра</button><button id="loop">По кругу</button><button id="midi">Подключить цифровое пианино</button></div></details>
+<div class="row"><button data-h="B">Обе руки</button><button data-h="L"><i class="dl"></i>Левая</button><button data-h="R"><i class="dr"></i>Правая</button><button id="names">Названия нот</button><button id="fings">Пальцы</button><button id="ped">Педаль</button><button id="alive">Живая игра</button><button id="loop">По кругу</button><button id="give">Задать на дом</button><button id="midi">Подключить цифровое пианино</button></div></details>
 <p id="say" role="status"></p></div></div>
 <div id="sc" tabindex="0" aria-label="Ноты"><div class="w" id="rows"></div></div>
 <div id="kb"><div id="keys"></div></div>
