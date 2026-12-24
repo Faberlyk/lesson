@@ -7,3 +7,4 @@
 - Лёгкие темы (`easy-*` в `library.json`) переложены для этого сайта.
 - `wide-*.woff2`: Roboto Flex, The Roboto Flex Project Authors, SIL Open Font License 1.1, https://github.com/TypeNetwork/Roboto-Flex. Взято одно начертание (ширина 151, вес 1000) из npm-пакета `@fontsource-variable/roboto-flex`. Текст лицензии: `OFL.txt`.
 - `covers/`: обложки пьес, собственная графика этого сайта.
+- `glyphs.json`: контуры букв Inter Bold (The Inter Project Authors, https://github.com/rsms/inter) и нотных знаков Leipzig (RISM Digital Center, https://github.com/rism-digital/verovio), оба SIL Open Font License 1.1. Взята часть знаков, переведены в команды PDF.
