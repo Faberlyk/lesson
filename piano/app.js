@@ -20,7 +20,9 @@ let goSec=0;
 const COV={'easy-pierpont-jingle':'jingle','easy-tchaikovsky-swan':'swan','easy-dvorak-largo':'largo','tchaikovsky-french-song':'french','tchaikovsky-sick-doll':'doll','bach-musette-d':'musette','schumann-soldiers-march':'march','lmozart-bourlesque':'burlesque','easy-ode-joy':'ode','easy-grieg-king':'king','easy-shchedryk':'shchedryk','petzold-minuet-g':'minuet','beethoven-moonlight-1':'moonlight','beethoven-elise':'elise','bach-prelude-c':'prelude','satie-gymnopedie-1':'gymnopedie','mozart-turca':'turca','debussy-clair':'clair','chopin-009-2':'nocturne','joplin-entertainer':'entertainer'};
 /* «Сейчас в тренде» на главном экране: подборка вручную, порядок важен: сначала самое простое, выученное уходит в конец. Только музыка, на которую закончились права */
 const TREND=[['easy-pierpont-jingle','Новогодний хит'],['easy-tchaikovsky-swan','Из «Чёрного лебедя»'],['easy-dvorak-largo','Дворжак, медленно'],['easy-ode-joy','Бетховен'],['tchaikovsky-french-song','Чайковский, грустная и красивая'],['tchaikovsky-sick-doll','Чайковский, медленно'],['bach-musette-d','Бах, бодро'],['schumann-soldiers-march','Шуман, чёткий марш'],['lmozart-bourlesque','Леопольд Моцарт, весело'],['easy-grieg-king','Из «Пер Гюнта»'],['easy-shchedryk','Рождественский хит'],['easy-debussy-clair','Из «Сумерек», легко'],['easy-joplin-entertainer','Из «Аферы», легко']];
-const EASY={'easy-debussy-clair':'clair','easy-joplin-entertainer':'entertainer'};
+/* отдельный урок на своей странице, на главном стоит всегда */
+const SPLASH={id:'splash',t:'Брызги прибоя',c:'М. Аарон',href:'../splashes/'};
+const EASY={splash:'splash','easy-debussy-clair':'clair','easy-joplin-entertainer':'entertainer'};
 const cover=id=>{const v=Object.values(COV);return`url(covers/${COV[id]||EASY[id]||v[[...id].reduce((a,c)=>a+c.charCodeAt(0),0)%v.length]}.webp)`};
 /* крупно только имя пьесы, опус и часть уходят в подпись */
 const cutName=t=>{const m=/^([^,(]+?)\s*(?:,\s*|(?=\())(.*)$/.exec(t);return m&&!/«[^»]*$/.test(m[1])?[m[1],m[2]]:[t,'']};
@@ -30,11 +32,11 @@ function home(){const x=store('pianoLast'),last=LIB.find(p=>p.id===x?.id)||mine.
  const all=TREND.map(t=>card(...t)).filter(Boolean),[top,...more]=[...all.filter(c=>!c.full),...all.filter(c=>c.full)];if(!top)return;
  $('cov').style.backgroundImage=cover(top.p.id);$('ht').textContent=cutName(top.p.t)[0];$('hs').textContent=top.sub;const same=last&&last.id===top.p.id;$('hgo').textContent=top.full?'Повторить':same?'Продолжить':'Выучить';$('hgo').onclick=()=>{location.hash=top.p.id};
  {const size=()=>fit($('ht'),x=>$('ht').style.fontSize=x+'px',innerHeight<520?30:40,16);size();document.fonts?.ready.then(size)}
- $('tr').replaceChildren(...more.slice(0,2).map(({p,sub})=>tile(p,sub)));
+ $('tr').replaceChildren(tile(SPLASH,SPLASH.c),...more.slice(0,1).map(({p,sub})=>tile(p,sub)));
  const lv=store('pianoLevel'),kb=store('pianoBass')||0,left=lv!=='new'&&kb<total&&(kb>0||lv==='done'&&!last),k=left?kb:store('pianoNotes')||0,note=left||lv==='new'&&k<total;$('con').hidden=!note&&(!last||same);if($('con').hidden)return;
  if(note){const[t,n]=where(k);$('ct').textContent=left?'Ноты левой руки':'Учим ноты';$('cs').textContent=`Шаг ${n} из 4: ${t.toLowerCase()}`;$('cgo').onclick=()=>{location.hash=left?'bass':'notes'}}
  else{const c=cuts(x.n||last.b||4),ok=learned(last.id),now=c.findIndex(([a,b])=>!ok.includes(a+'-'+b));$('ct').textContent=cutName(last.t)[0];$('cs').textContent=now<0?'Пьеса выучена':'Такты '+bt(...c[now]);$('cgo').onclick=()=>{goSec=now+1;location.hash=last.id}}}
-const tile=(p,sub)=>{const li=el('li'),b=el('button');{const t=cutName(p.t)[0];/* длинное слово не должно вылезать за плитку */b.append(el('b',/\S{11}/.test(t)?'lw':'',t),el('span','',sub))}b.style.backgroundImage='linear-gradient(#0000 30%,#0d0d0ebf 66%,#0d0d0ee8),'+cover(p.id);b.onclick=()=>{location.hash=p.id};li.append(b);return li};
+const tile=(p,sub)=>{const li=el('li'),b=el('button');{const t=cutName(p.t)[0];/* длинное слово не должно вылезать за плитку */b.append(el('b',/\S{11}/.test(t)?'lw':'',t),el('span','',sub))}b.style.backgroundImage='linear-gradient(#0000 30%,#0d0d0ebf 66%,#0d0d0ee8),'+cover(p.id);b.onclick=()=>{if(p.href)location.href=p.href;else location.hash=p.id};li.append(b);return li};
 function tiles(){$('tiles').replaceChildren(...Object.keys(COV).map(id=>LIB.find(p=>p.id===id)).filter(Boolean).map(p=>{const n=learned(p.id).length,c=cuts(p.b).length;return tile(p,p.c+(n?`, выучено ${Math.min(n,c)} из ${c}`:''))}))}
 function list(){const any=$('q').value.trim(),free=!any&&!lev&&!comp;let l=found();const total=l.length;$('tiles').hidden=!free;if(free){l=l.filter(p=>!COV[p.id]);tiles()}if(!any)l.sort((a,b)=>(b.top||0)-(a.top||0)||a.l-b.l);
  const card=(t,sub,on,full)=>{const li=el('li',full?'full':''),b=el(typeof on==='string'?'a':'button','go');b.append(icon(full?'ok':'pl'),el('b','',t),el('span','',sub));if(typeof on==='string')b.href=on;else b.onclick=on;li.append(b);return li};

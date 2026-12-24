@@ -56,7 +56,7 @@ def strings():
         for j in(0,1.6):bpy.ops.mesh.primitive_cylinder_add(radius=.34,depth=3,location=(x+j*.4,17.6+j,1.4),vertices=24);o=bpy.context.object;o.data.materials.append(ST);q=o.modifiers.new('b','BEVEL');q.width=.07;bpy.ops.object.shade_smooth()
 # тёплый и холодный свет задают настроение
 C=dict(blue=((.55,.72,1),(.2,.4,1)),warm=((1,.78,.55),(1,.36,.1)),gold=((1,.86,.66),(1,.6,.2)),violet=((.86,.78,1),(.5,.2,1)),green=((.8,1,.88),(.1,.8,.4)),red=((1,.86,.8),(1,.06,.05)),neutral=((1,.97,.93),(.65,.8,1)),rose=((1,.88,.84),(1,.3,.35)))
-V=dict(clair=('low','blue'),elise=('top','rose'),entertainer=('front','gold'),gymnopedie=('strings','violet'),king=('low','green'),minuet=('top','neutral'),moonlight=('along','blue'),nocturne=('macro','blue'),ode=('along','warm'),prelude=('front','neutral'),shchedryk=('macro','red'),turca=('strings','gold'),jingle=('macro','warm'),swan=('front','blue'),largo=('along','rose'),french=('front','violet'),doll=('macro','rose'),musette=('low','gold'),march=('strings','red'),burlesque=('along','green'))
+V=dict(splash=('low','blue'),clair=('low','blue'),elise=('top','rose'),entertainer=('front','gold'),gymnopedie=('strings','violet'),king=('low','green'),minuet=('top','neutral'),moonlight=('along','blue'),nocturne=('macro','blue'),ode=('along','warm'),prelude=('front','neutral'),shchedryk=('macro','red'),turca=('strings','gold'),jingle=('macro','warm'),swan=('front','blue'),largo=('along','rose'),french=('front','violet'),doll=('macro','rose'),musette=('low','gold'),march=('strings','red'),burlesque=('along','green'))
 shot,tone=V[name];k,a=C[tone];E=1
 if shot!='strings':keyboard()
 else:strings()
@@ -77,6 +77,7 @@ elif name=='largo':cam((-26,-4,12),(0,8,0),58,.3,(-9,5.8,.9),6,-.06);area((22,34
 elif name=='gymnopedie':cam((20,-21,17),(1,4,0),50,.5,(5,-.5,1.6),0,-.05);area((-26,30,34),(0,2,0),14,42000,k,26);area((32,14,16),(4,2,0),9,16000,a)
 elif name=='french':cam((-24,-15,20),(2,7.5,0),64,.32,(-3,5.7,.7),10,-.06);area((28,30,20),T,10,42000,k,30);area((-28,14,12),(-4,8,0),8,11000,a)
 elif name=='doll':cam((-3,-8.5,11),(2.2,7,.2),64,.45,(.2,5.4,.7),16,-.06);area((26,30,18),T,9,30000,k,28);area((-24,8,12),(-2,7,0),8,9000,a)
+elif name=='splash':cam((23,-13,12),(-2,8,.2),60,.3,(6,5.4,.8),14,-.06);area((-28,32,20),T,9,46000,(.45,.75,1),30);area((30,10,12),(4,8,0),9,17000,(.05,.45,1))
 elif name=='musette':cam((27,-9,6.5),(-2,8.4,.3),58,.24,(8,5.2,.8),-5,-.08);area((-28,30,26),T,12,42000,k,30);area((30,16,12),(4,8,0),8,9000,a)
 elif name=='march':cam((2,-25,24),(0,2,0),50,.5,(0,-.5,1.6),16,-.05);area((-28,28,30),(0,2,0),12,38000,k,26);area((30,8,14),(4,2,0),8,20000,a)
 elif name=='burlesque':cam((25,-9,17),(0,7.6,0),62,.34,(5,5.6,.8),-12,-.06);area((-24,32,24),T,11,46000,k,30);area((22,-18,16),(6,6,0),9,9000,a,gl=False)
