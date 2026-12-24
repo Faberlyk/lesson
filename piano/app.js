@@ -299,7 +299,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(on)stop
 function page(v,h,sub){open.n=(open.n||0)+1;stop();endLearn();P=null;T=null;document.body.classList.remove('pl');$('pl').hidden=true;$('lib').hidden=v!=='lib';$('hw').hidden=v!=='hw';$('home').hidden=v!=='home';$('back').hidden=true;if($('more').open)$('more').close();tab={home:'',lib:'list',hw:'hw'}[v];document.querySelectorAll('#nav a').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));badge();$('h').textContent=h;$('sub').textContent=sub;scrollTo(0,0)}
 async function route(){const id=decodeURIComponent(location.hash.slice(1)),q=/^(hw|res)(?:=(.*))?$/.exec(id);
  if(q){page('hw','Домашка','');document.title='Домашка по фортепиано';if(q[1]==='hw'&&!q[2])return H.show();try{if(q[1]==='hw'){const n=await H.take(q[2]);history.replaceState(null,'','#hw');return H.show(null,n?'Новых заданий: '+n:'Эти задания уже есть.')}return H.show(await H.result(q[2]))}catch(e){if(q[1]==='hw')history.replaceState(null,'','#hw');return H.show(null,'Ссылка не прочиталась. Попроси прислать её ещё раз целиком.')}}
- if(id==='list'){page('lib','Пьесы','');document.title='Пьесы для фортепиано';return list()}
+ if(id==='list'){page('lib','Классика на фортепиано','Выбери любую пьесу и учи по нотам');document.title='Пьесы для фортепиано';return list()}
  if(id){const[p,t]=id.split('~');return open(p,t)}
  page('home','','');document.title='Классика на фортепиано: ноты, звук, разучивание';home()}
 tempo(100);setHand('B');
