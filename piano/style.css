@@ -166,3 +166,13 @@ body[data-v=won]:not(.pl) header{display:none}body[data-v=won] main{padding-top:
 @media(max-height:600px) and (min-height:521px){.pc{padding-block:5px;min-height:0}.pc i{width:44px;height:44px}#home .hh{font-size:17px}.rpq{margin-bottom:8px;font-size:18px}#home .big{min-height:50px}.pcs{gap:6px}body[data-v=home]:not(.pl) header{padding-block:4px}}
 /* случайное потягивание вниз не должно обновлять страницу посреди игры */
 html:has(body.pl),body.pl{overscroll-behavior:none}
+/* счёт: клетки это доли такта, цветом занята нота */
+#beat{position:relative;display:flex;height:56px;margin:2px 0 6px;border-radius:12px;background:var(--soft);overflow:hidden}#beat i{font-style:normal}.bc{flex:1;position:relative;z-index:1;display:grid;place-items:center;font-size:27px;font-weight:800;color:#8d8d94}.bc+.bc{box-shadow:inset 2px 0 var(--bg)}#beat .in{color:#fff}
+.bl{position:absolute;top:0;bottom:0;border-radius:8px;overflow:hidden;--c:var(--rk);--d:#6b5220;background:linear-gradient(90deg,var(--c) var(--k),var(--d) var(--k))}.bl.L{--c:var(--lk);--d:#1d4468}#beat:not(.two) .bl.R~.in{text-shadow:0 1px 5px #000a}
+#beat .run{background:var(--d)}.fl{position:absolute;inset:0;background:var(--c);transform-origin:left;animation:beat linear both}@keyframes beat{from{transform:scaleX(0)}}.nx::after{content:"";position:absolute;inset:3px;border:3px solid #fff;border-radius:9px}
+.two .bl{height:15px;border-radius:5px}.two .bl.R{bottom:auto}.two .bl.L{top:auto}.two .held{opacity:.75}#beat:not(.two) .held{opacity:.6}
+.lrn #beat:not([hidden])+#say{min-height:40px;font-size:21px}
+@media(max-height:700px) and (min-height:521px){#beat{height:44px;margin:0 0 2px}.bc{font-size:23px}.two .bl{height:12px}.lrn #cards{min-height:84px}.lrn #beat:not([hidden])+#say{min-height:30px;font-size:19px}}
+@media(max-height:520px){#beat{height:38px;margin:0 0 4px}.bc{font-size:20px}.two .bl{height:10px}.lrn #beat:not([hidden])+#say{min-height:26px;font-size:17px}}
+/* на низком экране важное сообщение вытесняет счёт, а подсказку словами боком не показываем: хватает клеток */
+@media(max-height:700px){#beat:has(+#say:not(.hint)){display:none}}@media(max-height:520px){#beat:not([hidden])+#say.hint{display:none}}

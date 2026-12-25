@@ -33,7 +33,7 @@
 <main id="hw" hidden><div class="w" id="hwbox"></div></main>
 
 <main id="pl" hidden>
-<div id="ask"><div id="cards" aria-live="polite"></div><p id="say" role="status"></p></div>
+<div id="ask"><div id="cards" aria-live="polite"></div><div id="beat" aria-hidden="true" hidden></div><p id="say" role="status"></p></div>
 <div id="mid"><div class="chips" id="secs"></div><div id="tk" hidden><span id="tkt"></span><button id="tkd">Отметить</button></div></div>
 <div id="sc" tabindex="0" aria-label="Ноты"><div id="rows"></div></div>
 <div id="kb"><div id="keys"></div></div>
@@ -51,7 +51,7 @@
 <dialog id="more" class="sheet" aria-label="Настройки"><div class="sh"><h2>Настройки</h2><button id="mx" class="ic" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <h3>Темп</h3><div class="seg"><button data-t="35">Учу</button><button data-t="65">Увереннее</button><button data-t="100">Как в жизни</button></div><label for="tempo" class="tl"><input id="tempo" type="range" min="20" max="120" step="5" value="100" aria-label="Темп"><b id="tv">100%</b></label>
 <h3>Рука</h3><div class="seg"><button data-h="L"><i class="dl"></i>Левая</button><button data-h="B">Обе</button><button data-h="R"><i class="dr"></i>Правая</button></div>
-<h3>Подсказки на нотах</h3><div class="seg"><button id="names">Названия</button><button id="fings">Пальцы</button></div>
+<h3>Подсказки на нотах</h3><div class="seg"><button id="names">Названия</button><button id="fings">Пальцы</button><button id="cnts">Счёт</button></div>
 <h3>Подсказки, как учить</h3><div class="seg"><button id="hints">Показывать по шагам</button></div>
 <h3>Звук</h3><div class="seg"><button id="ped">Педаль</button><button id="alive">Живая игра</button><button id="loop">По кругу</button></div>
 <h3>Как сайт узнаёт, что я играю</h3><div class="seg"><button id="umic">Через микрофон</button><button id="midi">Цифровое пианино</button></div>
