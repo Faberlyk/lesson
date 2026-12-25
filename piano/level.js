@@ -9,7 +9,7 @@ export function levels({$,el,all,find,done,stats,go}){
  const L={full,now:()=>all().reduce((m,p)=>full(p)?Math.max(m,of(p)):m,0),name:n=>n?'Уровень '+n:'Новичок',
   scale(n){const s=el('div','lvs');s.setAttribute('aria-hidden','true');LEVELS.forEach((_,i)=>s.append(el('i',i<n?'on':'')));return s},
   next:n=>n>=LEVELS.length?'Все уровни пройдены':`До уровня ${n+1} одна пьеса`,
-  strip(b){const n=L.now(),d=el('span');d.append(el('b','',L.name(n)),el('small','',n<LEVELS.length?`Ещё пьеса до ${n+1}`:'Все пройдены'));b.replaceChildren(d,L.scale(n))},
+  strip(b){const n=L.now(),d=el('span');d.append(el('b','',L.name(n)),el('small','',!n?'Выучи первую пьесу':n<LEVELS.length?`Ещё пьеса до ${n+1}`:'Все пройдены'));b.replaceChildren(d,L.scale(n))},
   show(){const n=L.now(),w=el('div','w'),me=el('section','day'),started=[],know=[];for(const p of all()){const[a,b]=done(p);if(full(p))know.push(p);else if(a)started.push(p)}know.sort((a,b)=>of(b)-of(a));
    me.append(el('small','','Сейчас'),el('h3','',L.name(n)),L.scale(n),el('p','',n<LEVELS.length?`${L.next(n)}. Выучи любую: ${LEVELS[n][1].map(find).filter(Boolean).map(p=>`«${short(p.t)}»`).join(', ')}.`:L.next(n)+'.'));w.append(me);
    w.append(el('h2','hh',know.length?'Умею играть: '+know.length:'Умею играть'));if(know.length)w.append(list(know));else w.append(el('p','lvp','Здесь появятся пьесы, которые ты выучишь до конца.'));
