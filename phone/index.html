@@ -13,11 +13,15 @@ nav{display:flex;gap:10px;flex:none}button{font:inherit;color:#fff;background:#4
 .side #st{display:none}.side #br{grid-area:1/1/2/4;padding:5px 200px}.side #br b{padding:9px}.side #br::after{display:none}.side iframe{grid-area:2/2/3/3}
 </style></head><body>
 <nav><button id="turn">Повернуть боком</button><button id="again">Обновить</button></nav>
-<div id="box"><div id="fit"><div id="ph"><div id="in"><div id="st">9:41</div><iframe id="f" src="../piano/" title="Сайт на экране телефона" allow="microphone; autoplay; fullscreen; clipboard-write"></iframe><div id="br"><b>faberlyk.github.io</b></div></div></div></div></div>
+<div id="box"><div id="fit"><div id="ph"><div id="in"><div id="st">9:41</div><iframe id="f" title="Сайт на экране телефона" allow="microphone; autoplay; fullscreen; clipboard-write"></iframe><div id="br"><b>faberlyk.github.io</b></div></div></div></div></div>
 <script>
 const $=i=>document.getElementById(i),B=document.body;
 function fit(){const s=B.classList.contains('side'),w=s?872:418,h=s?418:872,k=Math.min(1.25,($('box').clientWidth-8)/w,($('box').clientHeight-8)/h);$('ph').style.transform=`scale(${k})`;$('fit').style.width=w*k+'px';$('fit').style.height=h*k+'px'}
 $('turn').onclick=()=>{$('turn').textContent=B.classList.toggle('side')?'Поставить прямо':'Повернуть боком';fit()};
 $('again').onclick=()=>$('f').contentWindow.location.reload();
-addEventListener('resize',fit);fit();
+addEventListener('resize',fit);
+/* обновили саму рамку: возвращаемся на ту же страницу сайта и в то же положение */
+addEventListener('pagehide',()=>{try{sessionStorage.phoneAt=JSON.stringify([$('f').contentWindow.location.hash,B.classList.contains('side')])}catch(e){}});
+let z=['',false];try{z=JSON.parse(sessionStorage.phoneAt)||z}catch(e){}
+if(z[1])$('turn').onclick();else fit();$('f').src='../piano/'+z[0];
 </script></body></html>
