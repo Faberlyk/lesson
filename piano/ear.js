@@ -55,13 +55,15 @@ export class Ear{constructor(sr){this.sr=sr;this.on=new Onset(sr);this.e=null;th
  push(now,db,wave,step,tune){const beat=this.on.push(db,now),s=step;if(!s)return null;const g=s.want,many=g.length>1;let e=this.e;
   if(e&&e.id!==s.id){/* следующую ноту ударили раньше, чем узнали прошлую: её удар не теряем */
    e=!many&&!e.many&&this.beat-e.t>.15&&now-this.beat<.4&&!e.want.includes(g[0])?this.start(this.beat,s):null;this.e=e}
-  if(beat){this.heard=now;this.sus=null;this.hid=s.id;this.beat=now-.025;/* руки редко попадают вместе: второй удар аккорда продолжает первый, а не начинает заново */
-   if(e&&many&&now-e.t<.42&&!e.bad)e.last=now-.025;else e=this.e=this.start(now-.025,s)}
+  if(beat){this.heard=now;this.sus=null;this.hid=s.id;const gap=now-.025-this.beat;this.beat=now-.025;/* руки редко попадают вместе: второй удар аккорда продолжает первый, а не начинает заново */
+   if(e&&many&&now-e.t<.42&&!e.bad)e.last=now-.025;else{e=this.e=this.start(now-.025,s);e.near=gap<.35}}
   if(!e)return this.quiet(now,wave,s,tune);
   const dt=now-e.t,dl=now-e.last;if(dl>.6){this.e=null;return null}if(dl<(many?.13:.1)||e.n++%2)return null;
   const x=wave(),len=Math.round(dt*this.sr);let h=hear(x,x.length-len,len,this.sr,g,tune.v);
   /* та же нота второй раз, а прошлая ещё звенит: вычитаем её мягче, но верим, только если она и есть самая слышная */
   if(!many&&!h.ok.length&&s.prev?.includes(g[0])&&(h.best===null||!h.sure||(h.best-g[0])%12===0)){const k=hear(x,x.length-len,len,this.sr,g,tune.v,.7);if(k.ok.length&&k.best===g[0])h=k}
+  /* удар сразу за прошлым бывает призраком: ещё звенит прошлая нота. Верим, только если ожидаемая и есть самая слышная */
+  if(e.near&&!many&&h.ok.length&&!(h.best===g[0]&&h.sure))h.ok=[];
   if(h.off!=null){if(dt>=.2&&!e.ad){e.ad=1;if(tune.add(h.off)){e.n=0;return{tuned:tune.v}}}
    if(tune.n<3&&!h.ok.length&&Math.abs(h.off-tune.v)>38)return dt>.4?{tuning:true}:null}
   if(h.ok.length&&h.off!=null&&Math.abs(h.off-tune.v)<22)tune.good();
