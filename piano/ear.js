@@ -75,7 +75,7 @@ export class Ear{constructor(sr){this.sr=sr;this.on=new Onset(sr);this.e=null;th
   if(b!=null&&!g.includes(b)){if(b===e.b)e.c++;else{e.b=b;e.c=1}}
   if(e.c>=3&&dl>.24){this.e=null;return{bad:b,lag:dt}}
   /* в аккорде одну ноту микрофон может не расслышать: остальные верны и чужих нет */
-  if(dl>.3&&h.extra==null&&g.length>2&&s.need.size===1&&e.ok.size>=g.length-1){this.e=null;return{ok:[...s.need],lag:dt}}
+  if(!s.strict&&dl>.3&&h.extra==null&&g.length>2&&s.need.size===1&&e.ok.size>=g.length-1){this.e=null;return{ok:[...s.need],lag:dt}}
   return null}
  start(t,s){return{t,last:t,dim:0,o:null,id:s.id,want:s.want,many:s.want.length>1,n:0,c:0,b:null,seen:new Set(),ok:new Set()}}
  /* удар не заметили, а нота звучит: раз в 0,12 секунды смотрим, не появилось ли новое. Ноту прошлого шага так не засчитываем, она может просто звенеть */
