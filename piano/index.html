@@ -34,7 +34,7 @@
 <main id="hw" hidden><div class="w" id="hwbox"></div></main>
 
 <main id="pl" hidden>
-<div id="ask"><div id="cards" aria-live="polite"></div><div id="beat" aria-hidden="true" hidden></div><b id="rsc" hidden></b><p id="say" role="status"></p><p id="rlg" hidden><span><i class="g"></i>верно</span><span><i class="b"></i>не та</span><span><i class="m"></i>пропуск</span></p></div>
+<div id="ask"><div id="cards" aria-live="polite"></div><b id="rsc" hidden></b><div id="beat" aria-hidden="true" hidden></div><p id="say" role="status"></p><p id="rlg" hidden><span><i class="g"></i>верно</span><span><i class="b"></i>не та</span><span><i class="m"></i>пропуск</span></p></div>
 <div id="mid"><div class="chips" id="secs"></div><div id="tk" hidden><span id="tkt"></span><button id="tkd">Отметить</button></div></div>
 <div id="sc" tabindex="0" aria-label="Ноты"><div id="rows"></div></div>
 <div id="kb"><div id="keys"></div></div>
@@ -57,7 +57,11 @@
 <h3>Подсказки, как учить</h3><div class="seg"><button id="hints">Показывать по шагам</button></div>
 <h3>Звук</h3><div class="seg"><button id="ped">Педаль</button><button id="alive">Живая игра</button><button id="loop">По кругу</button></div>
 <h3>Как сайт узнаёт, что я играю</h3><div class="seg"><button id="umic">Через микрофон</button><button id="midi">Цифровое пианино</button></div>
-<button id="print" class="wide" disabled>Распечатать ноты</button><button id="give" class="wide" disabled>Задать этот отрывок на дом</button><button class="kbp wide">Распечатать клавиатуру для стола</button><button class="left wide">Ноты левой руки, басовый ключ</button><button class="again wide">Пройти обучение нотам заново</button></dialog>
+<button id="yaset" class="wide">Яна: характер и голос</button><button id="print" class="wide" disabled>Распечатать ноты</button><button id="give" class="wide" disabled>Задать этот отрывок на дом</button><button class="kbp wide">Распечатать клавиатуру для стола</button><button class="left wide">Ноты левой руки, басовый ключ</button><button class="again wide">Пройти обучение нотам заново</button></dialog>
+<dialog id="yad" class="sheet" aria-label="Яна"><div class="sh"><h2>Яна</h2><button id="yax" class="ic" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<p>Бегает по клавишам и поправляет.</p><div class="yp" aria-hidden="true"><div id="yaj"></div><div id="yab"></div></div>
+<div class="yo"><button data-y="kind"><b>Добрая</b><span>Хвалит и поправляет без мата</span></button><button data-y="hard"><b>Строгая</b><span id="ya18">Ругается матом, 18+</span></button><button data-y="off"><b>Без Яны</b></button><button id="yav" class="yv"><b>Голос</b><span id="yavt"></span></button></div>
+<button id="yaok" class="main big">Играть</button></dialog>
 <dialog id="kbd" class="sheet" aria-label="Клавиатура для стола"><div class="sh"><h2>Клавиатура для стола</h2><button id="kx" class="ic" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <p>В натуральную величину, на листах A4. Разрежь, склей и ставь пальцы.</p>
 <div class="seg"><button id="k2s">3 октавы<br>2 листа</button><button id="k3s">4 октавы<br>3 листа</button></div><div class="seg"><button id="kns">Названия клавиш</button></div>
