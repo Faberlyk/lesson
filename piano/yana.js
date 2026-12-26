@@ -16,7 +16,7 @@ const SAY={
   fail:['Так, блядь. Заново.','Забыли этот позор. Ещё раз.'],
   won:['Пиздато! Горжусь, блядь!','Умничка! Я охуела.','Йобаный концертный зал, браво!']}};
 /* deps: $, store, box: над чем бегает */
-export function yana({$,store}){let mode=store('pianoYana')||'kind',voice=store('pianoVoice')!==false,on=false,at=null,poseT=0,runT=0,hideT=0,talk=0,lastT=-9,lastK=null,lastS='',row=0,noVoice=false;const used={};
+export function yana({$,store}){let mode=store('pianoYana')==='hard'?'hard':'kind',voice=store('pianoVoice')!==false,on=false,at=null,poseT=0,runT=0,hideT=0,talk=0,lastT=-9,lastK=null,lastS='',row=0,noVoice=false;const used={};
  const e=document.createElement('div');e.id='ya';e.hidden=true;e.innerHTML='<div class="f"><div class="b"></div></div>';$('pl').append(e);const f=e.firstChild,b=f.firstChild;for(const m of['ok','bad','joy']){const d=document.createElement('i');d.className=m;d.innerHTML=draw(m);b.append(d)}
  const pose=(m,ms)=>{clearTimeout(poseT);e.dataset.m=m;if(ms)poseT=setTimeout(()=>pose('ok'),ms)};pose('ok');
  /* фразы идут по кругу вперемешку: пока не прозвучали все, ни одна не повторится */
