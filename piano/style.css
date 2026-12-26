@@ -197,3 +197,4 @@ body:is([data-v=rec],[data-v=recnew],[data-v=recpick]):not(.pl) header .w{max-wi
 @media(max-height:520px){.rcw>.pcs{grid-area:auto}}@media(max-width:350px){.rcw>input{font-size:17px}}
 #anew{display:none!important}.lrn #anew{display:flex!important;flex:1}.lrn #mic{width:64px}.lrn #dock #learn{flex:1.25}.lrn #dock :is(#anew,#learn){padding-inline:6px;min-width:0}
 @media(max-width:350px){.lrn #mic{width:52px}}@media(max-height:520px){.lrn #mic{width:52px}.lrn #dock{gap:8px}.lrn #dock :is(#anew,#learn){font-size:17px}}
+.r3{grid-template-columns:1.25fr 1.25fr .8fr .8fr!important}.r3 button{display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;min-width:0}.r3 svg{width:22px;height:22px;flex:none}@media(max-width:350px),(max-height:520px){.r3{gap:6px!important}.r3 button{font-size:16px;gap:2px;padding-inline:2px}.r3 svg{width:18px;height:18px}}
