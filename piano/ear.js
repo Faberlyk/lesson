@@ -73,7 +73,9 @@ export class Ear{constructor(sr){this.sr=sr;this.on=new Onset(sr);this.e=null;th
   if(ok.length)return{ok,lag:dt};
   let b=h.extra;if(b==null&&!h.ok.length&&!e.ok.size&&h.sure>.5&&h.best!==null){b=h.best;
    /* октава от ещё звенящей прошлой ноты или внутри аккорда: не придираемся. Бас телефон слышит плохо, октаву там не придираем */
-   if(OCT.includes(Math.abs(b-g.reduce((x,m)=>Math.abs(m-b)%12===0?m:x,g[0])))&&(many||s.prev?.some(m=>Math.abs(m-b)%12===0)))return null;if(b<57&&g.some(m=>m<48&&Math.abs(m-b)===12))return null}
+   if(OCT.includes(Math.abs(b-g.reduce((x,m)=>Math.abs(m-b)%12===0?m:x,g[0])))&&(many||s.prev?.some(m=>Math.abs(m-b)%12===0)))return null;const l=b<57&&g.find(m=>m<48&&Math.abs(m-b)===12);if(l){if(b===e.b)e.c++;else{e.b=b;e.c=1}if(e.c<3)return null;this.e=null;return{ok:[l],lag:dt}}}
+  /* весь аккорд взяли на октаву в стороне: alt разрешает поискать его там */
+  if(s.alt&&many&&!g.every(m=>e.ok.has(m))&&dl>.2&&(e.al|0)<4){e.al=(e.al|0)+1;for(const d of[12,-12]){const w=g.map(m=>m+d);if(w.some(m=>m<28||m>100))continue;const k=hear(x,x.length-len,len,this.sr,w,tune.v);if(k.extra==null&&w.every(m=>k.ok.includes(m))&&w.includes(k.best)){this.e=null;return{oct:d,lag:dt}}}}
   if(b!=null&&!g.includes(b)){if(b===e.b)e.c++;else{e.b=b;e.c=1}}
   if(e.c>=3&&dl>.24){this.e=null;return{bad:b,lag:dt}}
   /* в аккорде одну ноту микрофон может не расслышать: остальные верны и чужих нет */
