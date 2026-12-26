@@ -16,15 +16,16 @@ const SAY={
   fail:['Так, блядь. Заново.','Забыли этот позор. Ещё раз.'],
   won:['Пиздато! Горжусь, блядь!','Умничка! Я охуела.','Йобаный концертный зал, браво!']}};
 /* deps: $, store, box: над чем бегает */
-export function yana({$,store}){let mode=store('pianoYana')==='hard'?'hard':'kind',voice=store('pianoVoice')!==false,on=false,at=null,poseT=0,runT=0,hideT=0,talk=0,lastT=-9,lastK=null,lastS='',row=0,noVoice=false;const used={};
+export function yana({$,store,sound}){let mode=store('pianoYana')==='hard'?'hard':'kind',voice=store('pianoVoice')!==false,on=false,at=null,poseT=0,runT=0,hideT=0,talk=0,lastT=-9,lastK=null,lastS='',row=0;const used={};
  const e=document.createElement('div');e.id='ya';e.hidden=true;e.innerHTML='<div class="f"><div class="b"></div></div>';$('pl').append(e);const f=e.firstChild,b=f.firstChild;for(const m of['ok','bad','joy']){const d=document.createElement('i');d.className=m;d.innerHTML=draw(m);b.append(d)}
  const pose=(m,ms)=>{clearTimeout(poseT);e.dataset.m=m;if(ms)poseT=setTimeout(()=>pose('ok'),ms)};pose('ok');
  /* фразы идут по кругу вперемешку: пока не прозвучали все, ни одна не повторится */
  const pick=k=>{const id=mode+k,l=SAY[mode][k];let q=used[id];if(!q?.length){q=used[id]=[...l].sort(()=>Math.random()-.5);if(q.length>1&&q[0]===lastS)q.push(q.shift())}return lastS=q.shift()};
- const synth=globalThis.speechSynthesis,ru=()=>{const v=(synth?.getVoices()||[]).filter(v=>/^ru/i.test(v.lang));return v.find(v=>/milena|katya|алёна|alena|svetlana|irina|google|female/i.test(v.name))||v[0]};
- const hush=()=>{talk=0;try{synth?.cancel()}catch(x){}};
- const speak=t=>{if(!voice||!synth)return;const v=ru();if(!v){noVoice=synth.getVoices().length>0;return}try{synth.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=v.lang;u.pitch=1.25;u.rate=1.1;const id=talk=performance.now()+600+t.length*95;u.onend=u.onerror=()=>{if(talk===id)talk=performance.now()+150};synth.speak(u)}catch(x){}};
- const say=k=>{const t=pick(k);speak(t);return t};
+ /* голос: готовые записи snd/yana/характер-повод-номер.mp3. Не загрузились, остаётся текст */
+ const buf=new Map(),load=()=>{if(!voice||mode==='off')return;for(const k in SAY[mode])SAY[mode][k].forEach((_,i)=>{const id=mode+'-'+k+'-'+i;if(!buf.has(id))buf.set(id,fetch('snd/yana/'+id+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>sound().decodeAudioData(b)).catch(()=>{buf.delete(id)}))})};
+ let src=null,turn=0;const hush=()=>{turn++;talk=0;try{src?.stop()}catch(x){}src=null};
+ const speak=(k,t)=>{if(!voice)return;load();const my=(hush(),turn),id=mode+'-'+k+'-'+SAY[mode][k].indexOf(t),t0=performance.now();buf.get(id)?.then(b=>{/* опоздавшая фраза только мешает */if(!b||my!==turn||performance.now()-t0>1200)return;const a=sound(),g=a.createGain();src=a.createBufferSource();src.buffer=b;g.gain.value=1;src.connect(g).connect(a.destination);src.start();talk=performance.now()+b.duration*1000+200})};
+ const say=k=>{const t=pick(k);speak(k,t);return t};
  /* место: над нужной клавишей, но не поверх нот, которые сейчас читают */
  const place=()=>{if(!on||!at)return;const s=innerHeight<600?50:62,kb=$('kb').getBoundingClientRect();if(!at[0].isConnected){e.style.transform=`translate(${e.x}px,${kb.top-s+3}px)`;return}const r=at.map(k=>k.getBoundingClientRect()),c=(Math.min(...r.map(x=>x.left))+Math.max(...r.map(x=>x.right)))/2,sc=$('sc').getBoundingClientRect(),lo=Math.max(2,sc.left),hi=innerWidth-s-2,top=kb.top-s+3,
    busy=[...document.querySelectorAll('#rows .on')].map(x=>x.getBoundingClientRect()).filter(x=>x.width&&x.bottom>top&&x.top<kb.top),free=x=>busy.every(z=>z.right<x+4||z.left>x+s-4),cl=x=>Math.max(lo,Math.min(hi,x));let x=cl(c-s/2);
@@ -34,12 +35,10 @@ export function yana({$,store}){let mode=store('pianoYana')==='hard'?'hard':'kin
  const show=()=>{on=mode!=='off';clearTimeout(hideT);e.hidden=!on;row=0;lastK=null;pose('ok')};
  /* лёжа места мало: если поправка с фразой не влезла, оставляем саму поправку, фразу всё равно слышно */
  const bub=c=>{if(mode==='off')return;const s=$('say');s.classList.add('yb',c);if(s.getBoundingClientRect().bottom>$('ask').getBoundingClientRect().bottom+1)s.querySelector('.yt b')?.remove()};
- return{get mode(){return mode},get voice(){return voice},get noVoice(){return noVoice||!synth},get chosen(){return store('pianoYana')!=null},
-  set(m,v){mode=m;voice=v;store('pianoYana',m);store('pianoVoice',v);if(!v)hush()},
-  /* iPhone разрешает голос только после касания */
-  wake(){if(voice&&synth&&mode!=='off')try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;synth.speak(u)}catch(x){}},
+ return{get mode(){return mode},get voice(){return voice},get chosen(){return store('pianoYana')!=null},
+  set(m,v){mode=m;voice=v;store('pianoYana',m);store('pianoVoice',v);v?load():hush()},
   try(){pose('ok');hush();const t=say('clean');return t},
-  start(){show()},stop(win){if(!win||!on){hush();on=false;e.hidden=true;return}clearTimeout(hideT);soon();hideT=setTimeout(()=>{on=false;e.hidden=true},3200)},
+  start(){show();load()},stop(win){if(!win||!on){hush();on=false;e.hidden=true;return}clearTimeout(hideT);soon();hideT=setTimeout(()=>{on=false;e.hidden=true},3200)},
   to(keys){if(!on||!keys.length)return;at=keys;soon()},
   /* пока говорит, чужой звук за ошибку не считаем */
   get talking(){return talk>performance.now()},

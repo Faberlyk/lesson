@@ -12,3 +12,7 @@
 - `glyphs.json`: контуры букв Inter Bold (The Inter Project Authors, https://github.com/rsms/inter) и нотных знаков Leipzig (RISM Digital Center, https://github.com/rism-digital/verovio), оба SIL Open Font License 1.1. Взята часть знаков, переведены в команды PDF.
 
 - `vendor/hear/`: распознавание нот в записи игры. Модель и разбор нот Basic Pitch, Spotify AB, Apache License 2.0, https://github.com/spotify/basic-pitch-ts (npm `@spotify/basic-pitch` 1.0.1). Расчёты TensorFlow.js 3.21.0, Google LLC, Apache License 2.0, https://github.com/tensorflow/tfjs. `hear.js` собран из `tools/hear/worker.js`, модель и wasm без изменений. Текст лицензии: `vendor/hear/LICENSE`.
+
+## Голос Яны
+
+`snd/yana/*.mp3`: синтезированы моделью Supertonic 3 (Supertone Inc., веса OpenRAIL-M, код MIT, https://github.com/supertone-inc/supertonic), встроенный голос. Голос искусственный, живого человека не копирует.

@@ -289,7 +289,7 @@ function want(x){wipe();spotKeep();const g=L.s[L.i];L.need=new Set(g.map(n=>n.m)
  document.querySelector('#prog i').style.width=(L.rep+L.i/L.s.length)/(L.whole?1:REP)*100+'%';count();
  say((x||'').trim()||(g.length>1?'Сыграй вместе':''));if(!(x||'').trim())$('say').classList.add('hint');beat(g);show(g[0].bar)}
 /* счёт под названием ноты. Подсказку словами пишем, только когда сказать больше нечего */
-const Y=yana({$,store});let useBeat=store('pianoCount')!==false;const HD={R:null,L:null},BT=beats({box:$('beat'),P:()=>P,hold:h=>HD[h],text:t=>{const s=$('say');if(!s.textContent||s.textContent===beat.t){say(t);s.classList.add('hint');beat.t=t}}});
+const Y=yana({$,store,sound:()=>(audio(),ac)});let useBeat=store('pianoCount')!==false;const HD={R:null,L:null},BT=beats({box:$('beat'),P:()=>P,hold:h=>HD[h],text:t=>{const s=$('say');if(!s.textContent||s.textContent===beat.t){say(t);s.classList.add('hint');beat.t=t}}});
 function beat(g){if(!useBeat)return BT.off();const i=L.i,S=L.s,v=[];for(let k=Math.max(1,i-8);k<i;k++){const d=S[k][0].t-S[k-1][0].t,t=L.tm[k]-L.tm[k-1];if(d>.02&&t>0)v.push(t/d)}
  const p=i&&L.tm[i-1]&&performance.now()/1000-L.tm[i-1]<1.5?S[i-1]:null,b=i?S[i-1]:null,q=b?g[0].q-b[0].q:0,own=v.length>2?Math.max(.8,Math.min(2.5,mid(v))):1.6;BT.step(g,p,hand,hand==='B'&&['L','R'].every(inCut),q>0?(g[0].t-b[0].t)/q*own:0)}
 const OCT=['','','контроктава','большая октава','малая октава','1-я октава','2-я октава','3-я октава','4-я октава'];
@@ -355,13 +355,13 @@ const press2=(b,v)=>b.setAttribute('aria-pressed',v);
 $('play').onclick=()=>on||$('plt').textContent==='Настраиваю…'?stop():begin(P.pos);
 /* заново: эта попытка с первой ноты. Чистые повторы и шаг рук остаются, ошибки в задании учитель всё равно увидит */
 $('anew').onclick=()=>{if(!L)return;if(isTask()&&L.log.length)H.record(T,L.err,0,L.log);for(const n of L.s.flat()){n.er=0;n.c?.classList.remove('er')}if(mic)mute=Math.max(mute,ac.currentTime+.3);prep();if(L)want('С начала. ')};
-$('learn').onclick=()=>{if(L){endLearn();say('Нажми «Играть», когда захочешь.')}else if(!Y.chosen)yaOpen(playMe);else{Y.wake();playMe()}};
+$('learn').onclick=()=>{if(L){endLearn();say('Нажми «Играть», когда захочешь.')}else if(!Y.chosen)yaOpen(playMe);else playMe()};
 /* Яна: характер и голос. Перед первой игрой спрашиваем один раз, потом меняется в настройках */
 let yaGo=null,yaM,yaV,ya18=false;const yaUI=()=>{for(const b of document.querySelectorAll('[data-y]'))press2(b,b.dataset.y===yaM);press2($('yav'),yaV);$('yavt').textContent=yaV?'Включён':'Выключен';$('yaok').textContent=yaGo?'Играть':'Готово';$('ya18').textContent=ya18&&yaM!=='hard'?'Мне есть 18, включай':'Ругается матом, 18+'},
  yaOpen=go=>{yaGo=go||null;yaM=Y.mode;yaV=Y.voice;ya18=false;if($('more').open)$('more').close();if(!$('yaj').firstChild){$('yaj').innerHTML=yaDraw('joy',1);$('yab').innerHTML=yaDraw('bad')}yaUI();$('yad').showModal()};
 for(const b of document.querySelectorAll('[data-y]'))b.onclick=()=>{const m=b.dataset.y;if(m==='hard'&&yaM!=='hard'&&!ya18){ya18=true;return yaUI()}ya18=false;yaM=m;yaUI()};
 $('yav').onclick=()=>{yaV=!yaV;yaUI()};$('yax').onclick=()=>{yaGo=null;$('yad').close()};$('yaset').onclick=()=>yaOpen();
-$('yaok').onclick=()=>{Y.set(yaM,yaV);const go=yaGo;yaGo=null;$('yad').close();if(go){Y.wake();go()}else if(yaM!=='off'){if(L)Y.start();Y.try()}else if(L)Y.stop()};
+$('yaok').onclick=()=>{Y.set(yaM,yaV);const go=yaGo;yaGo=null;$('yad').close();if(go)go();else if(yaM!=='off'){if(L)Y.start();Y.try()}else if(L)Y.stop()};
 $('gear').onclick=()=>$('more').showModal();$('mx').onclick=()=>$('more').close();$('more').onclick=e=>{if(e.target===$('more'))$('more').close()};
 const tempo=v=>{$('tempo').value=v;$('tv').textContent=v+'%';document.querySelectorAll('[data-t]').forEach(b=>press2(b,b.dataset.t==v))},again=()=>{if(on)begin(P.pos)};
 $('tempo').oninput=e=>tempo(e.target.value);$('tempo').onchange=again;document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tempo(b.dataset.t);again()});
