@@ -195,3 +195,5 @@ body.rc :is(#dock,#kb,#mid,#gear){display:none!important}#rdock{grid-area:dock;p
 body:is([data-v=rec],[data-v=recnew],[data-v=recpick]):not(.pl) header .w{max-width:none;padding-inline:calc(18px + env(safe-area-inset-left)) calc(18px + env(safe-area-inset-right))}}
 @media(max-width:350px){#recb{width:50px}#dock #play svg{display:none}#hrec small{font-size:14px}.r3 button,#redit button{font-size:16px}#rlg{font-size:14px;gap:12px}}
 @media(max-height:520px){.rcw>.pcs{grid-area:auto}}@media(max-width:350px){.rcw>input{font-size:17px}}
+#anew{display:none!important}.lrn #anew{display:flex!important;flex:1}.lrn #mic{width:64px}.lrn #dock #learn{flex:1.25}.lrn #dock :is(#anew,#learn){padding-inline:6px;min-width:0}
+@media(max-width:350px){.lrn #mic{width:52px}}@media(max-height:520px){.lrn #mic{width:52px}.lrn #dock{gap:8px}.lrn #dock :is(#anew,#learn){font-size:17px}}
